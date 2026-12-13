@@ -1,0 +1,42 @@
+/* Home greeting artwork — scoped to Home, uses existing theme tokens. */
+.home-sections .home-greeting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  align-items: center;
+  gap: clamp(8px, 2vw, 28px);
+  padding-block: clamp(10px, 2vh, 22px);
+}
+
+/* Remove the previous decorative gradient shapes. */
+.home-sections .home-greeting::before,
+.home-sections .home-greeting::after {
+  content: none;
+}
+
+.home-greeting-copy {
+  min-width: 0;
+}
+
+.home-greeting-copy > p + p {
+  color: var(--muted-foreground);
+  font-size: clamp(12px, 1.45vw, 19px);
+  margin-top: 6px;
+}
+
+.home-greeting-artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(92px, 24vh, 210px);
+  object-fit: contain;
+  object-position: right center;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 540px) {
+  .home-sections .home-greeting {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+    gap: 8px;
+  }
+}

@@ -1,0 +1,9 @@
+# onde
+
+onde is a private desktop podcast client built with Tauri 2, Rust, React, TypeScript, Vite, Tailwind 4, shadcn/Radix primitives and Zustand. SQLite holds local listening data. Podcast Index and publisher RSS provide the catalog. Keep the existing emblem and lowercase wordmark. The desktop redesign uses neutral light/dark semantic tokens, sans-serif typography, a single top navigation/title bar and a persistent floating player. Verify the interface at 700 × 500 and at a larger size.
+
+Read all six documents in docs/development before continuing. On “continue”, “resume” or “keep going”, inspect the working tree, check Git status when available, compare the code and tests with PROGRESS and pick up the exact action in NEXT_STEPS. Retain existing work. Record active tasks before changes and update the roadmap, progress, issues and resume point at every verified checkpoint. Mark DONE only after the acceptance criteria pass. Move to independent work when a dependency blocks a task.
+
+Use one persistent shell and audio element. The frontend works with provider-independent domain models. Keep SQL and outbound authenticated requests behind narrow Rust commands. Make migrations additive and transactional. Use semantic tokens in feature components, keyboard-operable controls and truthful empty, loading and error states. Preserve existing local preferences and the user's data.
+
+Read Podcast Index credentials at runtime in Rust. Keep credentials, logs, local databases, downloads and local environment files out of source control. Accept only validated public HTTP(S) publisher resources, check redirects, bound downloads, and treat publisher text as untrusted. Keep accounts and cloud sync outside this project. Execute relevant frontend, Rust, migration and interaction checks and record exactly what ran.

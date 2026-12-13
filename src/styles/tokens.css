@@ -1,0 +1,227 @@
+/* Onde design system — the only source of global theme tokens. */
+:root {
+  /* Brand palette: edit these three values to rebrand the UI. */
+  --brand-ink: #020402;
+  --brand-orange: #f42c04;
+  --brand-ivory: #fffff2;
+  --nav-height: 30px;
+  --nav-item-height: 22px;
+  --nav-icon-size: 17px;
+  --nav-font-size: 12px;
+  --nav-item-padding: 9px;
+  --nav-padding: 3px;
+  --nav-gap: 3px;
+  --nav-radius: 999px;
+
+  --nav-background: var(--muted);
+  --nav-foreground: var(--muted-foreground);
+
+  --nav-active-background: color-mix(in srgb, var(--primary) 12%, transparent);
+
+  --nav-active-foreground: var(--primary);
+  --nav-hover-background: var(--surface-hover);
+  /* Light theme */
+  --background: var(--brand-ivory);
+  --foreground: var(--brand-ink);
+  --card: color-mix(in srgb, var(--background) 98%, var(--foreground));
+  --popover: var(--background);
+  --primary: var(--brand-orange);
+  --primary-foreground: var(--brand-ivory);
+  /* Text-sized orange controls need a slightly darker surface for contrast. */
+  --primary-solid: color-mix(in srgb, var(--primary) 88%, var(--brand-ink));
+  --accent-text: var(--primary-solid);
+  --secondary: color-mix(in srgb, var(--background) 94%, var(--foreground));
+  --muted: color-mix(in srgb, var(--background) 96%, var(--foreground));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 70%,
+    var(--background)
+  );
+  --accent: color-mix(in srgb, var(--background) 90%, var(--foreground));
+  --border: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --input: var(--muted);
+  --ring: var(--primary);
+  --player: var(--background);
+  --progress-track: color-mix(
+    in srgb,
+    var(--background) 83%,
+    var(--foreground)
+  );
+  --control: var(--foreground);
+  --control-foreground: var(--background);
+  --shell-wave: color-mix(in srgb, var(--brand-ink) 70%, var(--brand-ivory));
+  --shell-shadow: var(--brand-ink);
+
+  /* Status colors: distinct from brand actions. */
+  --destructive: #c42b1c;
+  --destructive-foreground: var(--brand-ivory);
+  --success: #26734d;
+  --warning: var(--accent-text);
+
+  /* Typography and desktop geometry */
+  --interface-font:
+    "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --display-font: var(--interface-font);
+  --type-display: clamp(24px, 2.8vw, 42px);
+  --type-heading: clamp(18px, 1.95vw, 28px);
+  --type-body: 0.96rem;
+  --type-caption: 0.86rem;
+  --layout-sidebar-width: clamp(7.7rem, 16.75vw, 13rem);
+  --layout-title-height: 52px;
+  --layout-queue-width: clamp(13.45rem, 25.9vw, 21rem);
+  --layout-player-height: clamp(88px, 7.5vw, 116px);
+  --layout-content-padding: clamp(20px, 4vw, 56px);
+  --radius: 0.65rem;
+  --card-radius: 0.9rem;
+  --window-control-width: 35px;
+  --window-control-height: 33px;
+  --window-control-radius: 16px;
+  --window-control-gap: 4px;
+  /* Wordmark geometry */
+  --brand-wordmark-size: 27px;
+  --brand-mark-size: 0.69em;
+  --brand-mark-spacing: 0px;
+  --brand-mark-offset-y: 1px;
+  --header-action-size: 32px;
+  --header-icon-size: 17px;
+  --header-search-height: 30px;
+  --header-search-width: 300px;
+  --header-drag-min: 24px;
+  --transition-fast: 140ms;
+  color-scheme: light;
+}
+
+.dark {
+  --background: var(--brand-ink);
+  --foreground: var(--brand-ivory);
+  --card: color-mix(in srgb, var(--background) 94%, var(--foreground));
+  --popover: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --primary: var(--brand-orange);
+  --primary-foreground: var(--brand-ivory);
+  --accent-text: color-mix(in srgb, var(--primary) 66%, var(--brand-ivory));
+  --secondary: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --muted: color-mix(in srgb, var(--background) 93%, var(--foreground));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 70%,
+    var(--background)
+  );
+  --accent: color-mix(in srgb, var(--background) 83%, var(--foreground));
+  --border: color-mix(in srgb, var(--background) 84%, var(--foreground));
+  --input: var(--muted);
+  --player: var(--card);
+  --progress-track: color-mix(
+    in srgb,
+    var(--background) 76%,
+    var(--foreground)
+  );
+  --control: var(--foreground);
+  --control-foreground: var(--background);
+  --shell-wave: color-mix(in srgb, var(--brand-ivory) 34%, var(--brand-ink));
+  --shell-shadow: var(--brand-ink);
+  --destructive: #c42b1c;
+  --success: #85d6a9;
+  color-scheme: dark;
+}
+
+/* Resolve aliases on the theme element, not against stale inherited values. */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary-solid);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --player-foreground: var(--foreground);
+  --player-border: var(--border);
+  --queue: var(--background);
+  --queue-foreground: var(--foreground);
+  --progress: var(--primary);
+  --surface-hover: var(--secondary);
+  --surface-active: var(--accent);
+  --notice-accent: var(--primary);
+  --overlay: var(--brand-ink);
+  --on-overlay: var(--brand-ivory);
+  --chart-1: var(--primary);
+  --chart-2: var(--success);
+  --chart-3: color-mix(in srgb, var(--primary) 60%, var(--brand-ivory));
+  --chart-4: var(--muted-foreground);
+  --chart-5: color-mix(in srgb, var(--primary) 55%, var(--brand-ink));
+}
+
+@media (max-width: 850px) {
+  :root {
+    --layout-player-height: 68px;
+    --layout-content-padding: 18px;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-player: var(--player);
+  --color-player-foreground: var(--player-foreground);
+  --color-player-border: var(--player-border);
+  --color-queue: var(--queue);
+  --color-queue-foreground: var(--queue-foreground);
+  --color-progress: var(--progress);
+  --color-progress-track: var(--progress-track);
+  --color-control: var(--control);
+  --color-control-foreground: var(--control-foreground);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-overlay: var(--overlay);
+  --color-primary-solid: var(--primary-solid);
+  --color-accent-text: var(--accent-text);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-ivory: var(--brand-ivory);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-display: var(--display-font);
+  --font-sans: var(--interface-font);
+  --radius-card: var(--card-radius);
+  --spacing-sidebar: var(--layout-sidebar-width);
+  --spacing-queue: var(--layout-queue-width);
+  --spacing-player: var(--layout-player-height);
+  --text-display: var(--type-display);
+  --text-heading: var(--type-heading);
+  --text-caption: var(--type-caption);
+}
