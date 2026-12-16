@@ -54,6 +54,9 @@
   height: 100%;
 }
 .brand-wordmark {
+  font-family: "Satoshi", sans-serif;
+  font-weight: 500;
+  font-synthesis: none;
   line-height: 1;
 }
 
@@ -603,4 +606,15 @@
   outline: 1px solid
     color-mix(in srgb, var(--muted-foreground) 40%, transparent);
   outline-offset: 0;
+}
+.show-tile .row-info strong,
+.podcast-card .podcast-title,
+.continue-info strong,
+.continue-info .episode-title {
+  line-height: 1.5;
+}
+
+.show-tile .caption,
+.podcast-card .caption {
+  line-height: 1.5;
 }

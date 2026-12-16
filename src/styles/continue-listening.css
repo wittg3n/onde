@@ -1,0 +1,189 @@
+/* Onde — Continue Listening. Only resume cards are affected. */
+.home-sections .continue-grid {
+  --resume-gap: 12px;
+  display: grid;
+  /* Two equal columns when space permits, one when the content pane is narrow.
+     Uses actual available width, including when the queue is docked. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, calc((100% - var(--resume-gap)) / 2))), 1fr));
+  gap: var(--resume-gap);
+}
+
+.continue-grid .onde-resume-card {
+  display: block;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  color: var(--foreground);
+  transition: background-color 180ms ease, border-color 180ms ease;
+  container-type: inline-size;
+}
+.continue-grid .onde-resume-card[data-playing="true"] {
+  border-color: color-mix(in srgb, var(--primary) 36%, transparent);
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
+}
+.continue-grid .onde-resume-card:has(.onde-resume-action:enabled:hover) {
+  border-color: color-mix(in srgb, var(--foreground) 19%, transparent);
+  background: color-mix(in srgb, var(--foreground) 7%, var(--background));
+}
+.continue-grid .onde-resume-card[data-playing="true"]:has(.onde-resume-action:enabled:hover) {
+  border-color: color-mix(in srgb, var(--primary) 48%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+
+.onde-resume-card .onde-resume-action {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 108px;
+  padding: 11px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.onde-resume-card .onde-resume-action:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: -2px;
+}
+.onde-resume-card .onde-resume-action:disabled {
+  opacity: .6;
+  cursor: default;
+}
+.onde-resume-card .onde-resume-art {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--secondary);
+}
+.onde-resume-card .onde-resume-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+.onde-resume-card .onde-resume-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+.onde-resume-card .onde-resume-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: .96rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  letter-spacing: normal;
+  padding-block-end: 1px;
+}
+.onde-resume-card .onde-resume-show {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-align: left;
+}
+.onde-resume-card .onde-resume-progress {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 6px;
+}
+.onde-resume-card .onde-resume-progress > progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--progress-track);
+}
+.onde-resume-card .onde-resume-progress > progress::-webkit-progress-bar { background: var(--progress-track); }
+.onde-resume-card .onde-resume-progress > progress::-webkit-progress-value { background: var(--progress); border-radius: 99px; }
+.onde-resume-card .onde-resume-progress > progress::-moz-progress-bar { background: var(--progress); border-radius: 99px; }
+.onde-resume-card .onde-resume-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.onde-resume-card .onde-resume-control {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  background: var(--secondary);
+  color: var(--foreground);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.onde-resume-card .onde-resume-control > svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke-width: 1.8;
+}
+.onde-resume-card[data-playing="true"] .onde-resume-control {
+  background: var(--primary-solid);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.onde-resume-card .onde-resume-action:enabled:hover .onde-resume-control {
+  background: var(--foreground);
+  color: var(--background);
+}
+.onde-resume-card .onde-resume-action:enabled:active .onde-resume-control { transform: scale(.95); }
+.onde-resume-card .onde-resume-control > .onde-resume-spinner {
+  fill: none;
+  animation: onde-resume-spin 800ms linear infinite;
+}
+@keyframes onde-resume-spin { to { transform: rotate(360deg); } }
+
+@container (max-width: 360px) {
+  .onde-resume-card .onde-resume-action {
+    grid-template-columns: 62px minmax(0, 1fr) 32px;
+    min-height: 94px;
+    padding: 9px;
+    gap: 9px;
+  }
+}
+@container (max-width: 250px) {
+  .onde-resume-card .onde-resume-action { grid-template-columns: 44px minmax(0, 1fr) 28px; gap: 6px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .onde-resume-card .onde-resume-action:enabled:hover .onde-resume-art > img { transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .continue-grid .onde-resume-card,
+  .onde-resume-card .onde-resume-art > img,
+  .onde-resume-card .onde-resume-control { transition: none; }
+  .onde-resume-card .onde-resume-control > .onde-resume-spinner { animation: none; }
+  .onde-resume-card .onde-resume-action:enabled:active .onde-resume-control { transform: none; }
+}

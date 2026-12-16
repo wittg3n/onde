@@ -1,0 +1,406 @@
+/* Onde Discover — neutral surfaces, a small semantic brand accent.
+   Podcast cards retain their existing shared styles and markup. */
+.discover-page {
+  display: grid;
+  gap: clamp(15px, 1.8vw, 24px);
+  min-width: 0;
+  container: discover / inline-size;
+  color: var(--foreground);
+}
+
+.discover-page > * { min-width: 0; }
+.content .discover-page > section + section { margin-top: 0; }
+
+.discover-page .discover-header h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 720;
+  letter-spacing: -.035em;
+  line-height: 1.4;
+}
+.discover-header p {
+  color: var(--muted-foreground);
+  font-size: .88rem;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+/* Flat, content-first filter toolbar. Only the actual controls have surfaces. */
+.discover-browse {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.discover-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.discover-toolbar:has(.discover-clear) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+.discover-toolbar[data-preview="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+.discover-topics-wide { display: none; }
+.discover-topics-compact, .discover-language, .discover-more-topics { min-width: 0; }
+.discover-toolbar[data-preview="true"] .discover-topics-compact { max-width: 320px; }
+.discover-topic,
+.discover-filter-trigger,
+.discover-clear,
+.discover-small-button {
+  box-sizing: border-box;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--foreground);
+  background: transparent;
+  font: 550 .84rem/1.5 var(--interface-font);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.discover-filter-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--muted);
+  border-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+  text-align: left;
+}
+.discover-filter-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+  padding-block: 1px;
+}
+.discover-filter-trigger > svg,
+.discover-clear > svg { flex: 0 0 auto; width: 15px; height: 15px; }
+.discover-filter-icon, .discover-filter-chevron { color: var(--muted-foreground); }
+.discover-filter-chevron { margin-inline-start: auto; transition: transform 160ms ease; }
+.discover-filter-trigger[data-state="open"] .discover-filter-chevron { transform: rotate(180deg); }
+.discover-filter-trigger:is(:hover, [data-state="open"]) {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+.discover-filter-trigger[data-filter-active="true"] .discover-filter-value { color: var(--accent-text); }
+.discover-topic {
+  padding: 6px 10px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+}
+.discover-topic:hover { color: var(--foreground); background: var(--surface-hover); }
+.discover-topic[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  font-weight: 650;
+}
+.discover-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.discover-clear span { display: none; }
+.discover-clear:hover { background: var(--surface-hover); color: var(--foreground); }
+.discover-reset {
+  padding: 5px 2px;
+  min-height: 28px;
+  background: transparent;
+  color: var(--muted-foreground);
+  border: 0;
+  border-radius: 4px;
+  font: 550 .8rem/1.5 var(--interface-font);
+  cursor: pointer;
+}
+.discover-reset:hover { color: var(--foreground); text-decoration: underline; }
+.discover-small-button { background: var(--muted); border-color: var(--border); }
+.discover-small-button:hover { background: var(--surface-hover); }
+.discover-page :is(.discover-topic, .discover-filter-trigger, .discover-clear, .discover-small-button, .discover-reset):focus-visible {
+  outline: 1px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
+/* Menus are portalled, so keep these selectors independent of .discover-page. */
+.discover-filter-menu {
+  box-sizing: border-box;
+  z-index: 40;
+  /* The compact topic and language menus match their own trigger, even in a portal. */
+  width: min(var(--radix-popover-trigger-width, 220px), var(--radix-popover-content-available-width, 100vw), calc(100vw - 24px));
+  max-height: min(360px, var(--radix-popover-content-available-height, 360px));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font: 500 13px/1.5 var(--interface-font);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--shell-shadow) 23%, transparent);
+  outline: none;
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+/* Only the short desktop More topics trigger gets a wider menu for readability. */
+.discover-filter-menu[data-wider-menu="true"] {
+  width: min(max(220px, var(--radix-popover-trigger-width, 220px)), var(--radix-popover-content-available-width, 100vw), calc(100vw - 24px));
+}
+@supports (backdrop-filter: blur(1px)) {
+  .discover-filter-menu {
+    background: color-mix(in srgb, var(--popover) 88%, transparent);
+    backdrop-filter: blur(var(--player-glass-blur, 24px)) saturate(135%);
+  }
+}
+.discover-filter-menu[data-state="open"] { animation: discover-menu-enter 130ms ease-out both; }
+@keyframes discover-menu-enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+.discover-menu-search {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 7px;
+  min-height: 36px;
+  margin: 2px 2px 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: var(--muted-foreground);
+}
+.discover-menu-search:focus-within {
+  border-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+}
+.discover-menu-search > svg { width: 15px; height: 15px; flex: none; }
+.discover-menu-search input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--popover-foreground);
+  font: inherit;
+  line-height: 1.5;
+  outline: none;
+  box-shadow: none;
+}
+.discover-menu-search input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.discover-menu-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.discover-menu-clear svg { width: 13px; height: 13px; }
+.discover-menu-clear:hover { color: var(--foreground); background: var(--surface-hover); }
+.discover-menu-clear:focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: -1px; }
+.discover-menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.discover-menu-option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+.discover-menu-option > span { min-width: 0; }
+.discover-menu-option:hover, .discover-menu-option:focus-visible { background: var(--surface-hover); }
+.discover-menu-option:focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: -1px; }
+.discover-menu-option[aria-pressed="true"] { color: var(--accent-text); font-weight: 650; }
+.discover-menu-check { flex: none; width: 15px; height: 15px; }
+/* Keep custom language entry inside the same glass picker. The footer stays
+   visible while the language list scrolls. No toolbar reflow on open. */
+.discover-menu-footer {
+  flex: 0 0 auto;
+  padding-top: 4px;
+  margin-top: 3px;
+  border-top: 1px solid var(--border);
+}
+.discover-menu-custom {
+  justify-content: flex-start;
+  gap: 7px;
+  color: var(--muted-foreground);
+}
+.discover-menu-custom > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.discover-menu-custom > svg,
+.discover-custom-back > svg,
+.discover-custom-apply > svg { width: 14px; height: 14px; flex: none; }
+.discover-custom-view {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.discover-custom-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+.discover-custom-back:hover { background: var(--surface-hover); color: var(--foreground); }
+.discover-custom-language {
+  display: grid;
+  gap: 7px;
+  padding: 9px 5px 5px;
+  margin-top: 3px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.discover-custom-label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--popover-foreground);
+  font: 600 12px/1.5 var(--interface-font);
+  overflow-wrap: anywhere;
+}
+.discover-custom-input { margin: 0; font: 500 13px/1.5 var(--interface-font); }
+.discover-custom-input[data-invalid="true"] { border-style: dashed; }
+.discover-custom-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font: 400 11px/1.5 var(--interface-font);
+  overflow-wrap: anywhere;
+}
+.discover-custom-apply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--accent-text);
+  font: 650 12px/1.5 var(--interface-font);
+  text-align: start;
+  cursor: pointer;
+}
+.discover-custom-apply > span { min-width: 0; overflow-wrap: anywhere; }
+.discover-custom-apply:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 19%, transparent);
+}
+.discover-custom-apply:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  opacity: .65;
+  cursor: not-allowed;
+}
+.discover-filter-menu :is(.discover-custom-back, .discover-custom-apply):focus-visible {
+  outline: 1px solid var(--muted-foreground);
+  outline-offset: -1px;
+}
+.discover-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.discover-topic-status,
+.discover-error {
+  font: 400 .85rem/1.5 var(--interface-font);
+  color: var(--muted-foreground);
+}
+.discover-page .directory-status { margin-block: 0; }
+.discover-results { display: grid; gap: 12px; min-width: 0; }
+.discover-results-heading > h2 { min-width: 0; flex: 1 1 180px; }
+.discover-page .discover-results-heading h2 {
+  font-size: clamp(18px, 1.9vw, 23px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.discover-count {
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.discover-more-results { display: flex; justify-content: center; padding: 4px 0; }
+.discover-small-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  cursor: pointer;
+}
+.discover-small-button svg { width: 14px; height: 14px; }
+/* Use actual content width (not the window width), including when Queue is open. */
+@container discover (min-width: 1000px) {
+  .discover-toolbar { grid-template-columns: minmax(0, 1fr) minmax(150px, 180px); gap: 12px; }
+  .discover-toolbar:has(.discover-clear) { grid-template-columns: minmax(0, 1fr) minmax(150px, 180px) auto; }
+  .discover-toolbar[data-preview="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+  .discover-topics-wide { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .discover-topics-wide > .discover-topic { flex: 0 1 auto; max-width: 130px; }
+  .discover-topics-compact { display: none; }
+  .discover-more-topics { flex: 0 1 145px; margin-inline-start: 4px; }
+  .discover-more-topics .discover-filter-trigger { background: transparent; border-color: transparent; }
+  .discover-more-topics .discover-filter-trigger:is(:hover, [data-state="open"]) { background: var(--surface-hover); }
+  .discover-clear span { display: inline; }
+}
+@container discover (max-width: 360px) {
+  .discover-toolbar:has(.discover-clear) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .discover-toolbar[data-preview="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+  .discover-clear { grid-column: 1 / -1; justify-self: end; min-height: 30px; }
+  .discover-clear span { display: inline; }
+  .discover-filter-trigger { padding-inline: 8px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-page :is(.discover-topic, .discover-filter-trigger, .discover-filter-chevron, .discover-clear, .discover-small-button) { transition: none; }
+  .discover-filter-menu[data-state="open"] { animation: none; }
+}

@@ -5,9 +5,22 @@ import { cover, showById } from "../mocks/catalog";
 import type { DirectoryEpisode } from "./directory";
 import type { LocalEpisode } from "./local-catalog";
 
+let originRequest: Promise<string> | undefined;
+
+/** The native origin is immutable for this process. Share the in-flight IPC. */
+export function getMediaOrigin(): Promise<string> {
+  if (!originRequest) {
+    originRequest = invoke<string>("get_media_origin").catch(error => {
+      originRequest = undefined;
+      throw error;
+    });
+  }
+  return originRequest;
+}
+
 export function useMediaOrigin(enabled: boolean) {
   return useQuery({
-    queryKey: ["publisher-media-origin"], queryFn: () => invoke<string>("get_media_origin"),
+    queryKey: ["publisher-media-origin"], queryFn: getMediaOrigin,
     enabled: enabled && isTauri(), networkMode: "always", staleTime: Infinity, retry: 1,
   });
 }

@@ -1,0 +1,184 @@
+/* Onde podcast cards — existing theme tokens only. */
+section.show-shelf {
+  --show-width: clamp(132px, 12vw, 184px);
+  --show-gap: clamp(10px, 1.2vw, 18px);
+}
+
+.directory-shows.onde-podcast-grid {
+  --podcast-card-inset: 8px;
+  --podcast-card-radius: 16px;
+  --podcast-action-size: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+  gap: clamp(10px, 1.2vw, 18px);
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+
+.shelf-scroll .directory-shows.onde-podcast-grid {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: var(--show-width);
+  gap: var(--show-gap);
+  padding: 3px 3px 8px;
+}
+
+.directory-shows .show-tile.onde-podcast-tile {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
+  border-radius: var(--podcast-card-radius);
+  background: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.directory-shows .onde-podcast-tile:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--foreground) 19%, transparent);
+  background: color-mix(in srgb, var(--foreground) 7%, var(--background));
+}
+
+.directory-shows .onde-podcast-tile > .onde-podcast-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: var(--podcast-card-inset);
+  border-radius: inherit;
+  background: transparent;
+  color: var(--foreground);
+  text-decoration: none;
+  text-align: left;
+}
+
+.directory-shows .onde-podcast-tile > .onde-podcast-link:focus-visible {
+  outline: 1px solid var(--muted-foreground);
+  outline-offset: -2px;
+}
+
+.directory-shows .onde-podcast-tile .onde-podcast-artwork {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(var(--podcast-card-radius) - 6px);
+  background: linear-gradient(145deg, var(--secondary), var(--muted));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.directory-shows .onde-podcast-artwork > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.directory-shows .onde-podcast-artwork > svg {
+  width: 29%;
+  height: 29%;
+  stroke-width: 1.35;
+  opacity: .7;
+}
+
+.directory-shows .onde-podcast-tile .onde-podcast-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(3em, auto) var(--podcast-action-size);
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: clamp(13px, .95vw, 15px);
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Keep enough descent room for Latin, Persian and Arabic glyphs. */
+.directory-shows .onde-podcast-tile .onde-podcast-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  align-self: start;
+  font-size: inherit;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.directory-shows .onde-podcast-tile .onde-podcast-creator {
+  display: block;
+  align-self: center;
+  min-width: 0;
+  padding-right: calc(var(--podcast-action-size) + 6px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: .85em;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--muted-foreground);
+}
+
+/* Independent native button: no nested button/link and no hover-only action. */
+.directory-shows .onde-podcast-tile > .subscribe {
+  position: absolute;
+  inset: auto var(--podcast-card-inset) var(--podcast-card-inset) auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--podcast-action-size);
+  height: var(--podcast-action-size);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--foreground);
+  opacity: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.directory-shows .onde-podcast-tile > .subscribe > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.directory-shows .onde-podcast-tile > .subscribe[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 11%, var(--background));
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.directory-shows .onde-podcast-tile > .subscribe:hover:not(:disabled) {
+  background: var(--foreground);
+  color: var(--background);
+  opacity: 1;
+}
+
+.directory-shows .onde-podcast-tile > .subscribe:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
+
+.directory-shows .onde-podcast-tile > .subscribe:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .directory-shows .onde-podcast-link:hover .onde-podcast-artwork > img {
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-shows .onde-podcast-tile,
+  .directory-shows .onde-podcast-artwork > img,
+  .directory-shows .onde-podcast-tile > .subscribe {
+    transition: none;
+  }
+}

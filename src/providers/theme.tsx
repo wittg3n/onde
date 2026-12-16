@@ -9,6 +9,8 @@ type Theme = "dark" | "light" | "system";
 const ThemeContext = createContext<{
   theme: Theme;
   select: (value: Theme) => void;
+  saveFailed: boolean;
+  retrySave: () => void;
 } | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -16,6 +18,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const initial = document.documentElement.dataset.preference;
     return initial === "system" || initial === "light" ? initial : "dark";
   });
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveAttempt, setSaveAttempt] = useState(0);
   useEffect(() => {
     const system = matchMedia("(prefers-color-scheme: dark)");
     const apply = () =>
@@ -26,14 +30,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     apply();
     try {
       localStorage.setItem("onde.theme", theme);
+      setSaveFailed(false);
     } catch {
-      /* A read-only profile still supports theme changes. */
+      setSaveFailed(true); // The selected theme remains applied for this session.
     }
     system.addEventListener("change", apply);
     return () => system.removeEventListener("change", apply);
-  }, [theme]);
+  }, [theme, saveAttempt]);
   return (
-    <ThemeContext.Provider value={{ theme, select }}>
+    <ThemeContext.Provider value={{ theme, select, saveFailed, retrySave: () => setSaveAttempt(value => value + 1) }}>
       {children}
     </ThemeContext.Provider>
   );

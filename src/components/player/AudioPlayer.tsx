@@ -1,36 +1,42 @@
 import { useRef } from "react";
 import { Link } from "react-router";
-import { DropdownMenu } from "radix-ui";
-import { Ellipsis, Headphones, Heart, ListMusic, Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { durationOf, trackIds, usePlayer } from "../../stores/player";
+import { AlertCircle, Ellipsis, Headphones, ListMusic, Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { durationOf, usePlayer } from "../../stores/player";
 import { episodePath, podcastTitle } from "../../lib/episode-media";
 import { TrackArtwork } from "../podcast/CatalogMedia";
-import { Button, IconButton, MenuItem, Slider } from "../ui/primitives";
+import { Button, IconButton, Slider } from "../ui/primitives";
+import { EpisodeActionMenu } from "../podcast/EpisodeActionMenu";
+import { Skeleton } from "../ui/Skeleton";
 import { PlaybackTimeline } from "./PlaybackTimeline";
+import { PlayerMarquee } from "./PlayerMarquee";
+import "../../styles/player-centered.css";
 
 export function AudioPlayer({ queueOpen, toggleQueue }: { queueOpen: boolean; toggleQueue: () => void }) {
   const s = usePlayer();
+  const restoring = !s.ready && !s.collectionError;
   const episode = s.current ? s.tracks[s.current] : null;
   const elapsed = episode ? s.progress[episode.id] ?? 0 : 0;
-  const liked = !!episode && trackIds(episode).some(id => s.favorites.includes(id));
   const canPause = s.playing || s.loading;
   const lastVolume = useRef(52);
 
   return <footer className="player bg-player text-player-foreground border-player-border" aria-label="Podcast player">
     <div className="player-episode">
-      {episode ? <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild><Button className="player-art" aria-label="Episode options" title="Episode options">
-          <TrackArtwork track={episode} /><span className="player-art-actions"><Ellipsis /></span>
-        </Button></DropdownMenu.Trigger>
-        <DropdownMenu.Portal><DropdownMenu.Content className="popover" align="start" side="top" sideOffset={6}>
-          <DropdownMenu.Label className="menu-heading">{episode.title}</DropdownMenu.Label>
-          <MenuItem disabled={s.pendingActions.includes("like:" + episode.id)} onSelect={() => s.favorite(episode)}><Heart fill={liked ? "currentColor" : "none"} />{liked ? "Unlike episode" : "Like episode"}</MenuItem>
-          <MenuItem onSelect={s.previous}><SkipBack />Previous episode</MenuItem>
-          <MenuItem disabled={!s.queue.length} onSelect={s.next}><SkipForward />Next episode</MenuItem>
-        </DropdownMenu.Content></DropdownMenu.Portal>
-      </DropdownMenu.Root> : <span className="player-empty-art"><Headphones aria-hidden="true" /></span>}
-      <div className="row-info"><h2>{episode ? <Link to={episodePath(episode)} title={episode.title}>{episode.title}</Link> : "No episode selected"}</h2>
-        <p className="caption" role="status">{s.error ?? (s.loading ? "Loading audio…" : episode && podcastTitle(episode))}</p></div>
+      {episode ? <EpisodeActionMenu track={episode} context="player"
+        trigger={<Button className="player-art" aria-label="Episode options">
+          <TrackArtwork track={episode} /><span className="player-art-actions"><Ellipsis aria-hidden="true" /></span>
+        </Button>} /> : restoring ? <Skeleton className="player-empty-art" /> : <span className="player-empty-art"><Headphones aria-hidden="true" /></span>}
+      <div className="row-info">
+        <h2>{episode ? (
+          <Link className="player-title-link" to={episodePath(episode)} title={episode.title}>
+            <PlayerMarquee key={episode.id} text={episode.title} playing={s.playing && !s.loading && !s.error} />
+          </Link>
+        ) : restoring ? "Restoring playback…" : !s.ready ? "Playback unavailable" : "No episode selected"}</h2>
+        <p className={`caption${s.error ? " player-error-copy" : ""}`} role={s.error ? "alert" : "status"}>
+          {s.error ? <button type="button" className="player-error-retry" title={s.error + " Click to try again."} aria-label={s.error + " Try again"} onClick={() => { if (episode) s.play(episode); }}><AlertCircle aria-hidden="true" /><span>{s.error} Try again</span></button> : (s.loading ? "Loading audio…" : episode && podcastTitle(episode) && (
+            <PlayerMarquee key={episode.id} text={podcastTitle(episode)} playing={s.playing && !s.error} />
+          ))}
+        </p>
+      </div>
     </div>
     <PlaybackTimeline elapsed={elapsed} duration={episode ? durationOf(episode, s.durations) : 0} seek={s.seek} label="Playback position" />
     <div className="transport-buttons">

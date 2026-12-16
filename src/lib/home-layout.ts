@@ -12,9 +12,9 @@ export function splitFeatured(shows: ShowCardData[]) {
   return { featured: unique.slice(0, count), trending: unique.slice(count) };
 }
 
-export type HomeSection = "continue" | "new" | "suggested" | "trending" | "regional" | "subscriptions";
+export type HomeSection = "continue" | "new" | "suggested" | "trending" | "subscriptions";
 export function homeOrder(personal: boolean): HomeSection[] {
   return personal
-    ? ["continue", "new", "suggested", "trending", "regional", "subscriptions"]
-    : ["trending", "regional", "new", "suggested"];
+    ? ["continue", "new", "suggested", "trending", "subscriptions"]
+    : ["trending", "new", "suggested"];
 }

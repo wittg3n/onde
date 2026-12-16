@@ -5,7 +5,7 @@ use crate::{
     listening::{SHOW_FIELDS, show_row},
 };
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
     collections::{HashMap, HashSet},
@@ -22,38 +22,39 @@ const LIMIT: u64 = 3 * 1024 * 1024;
 const GEO_ERROR: &str = "Couldn't identify your country from this connection.";
 const CHART_ERROR: &str = "The regional podcast chart is unavailable.";
 
+pub(crate) fn public_client() -> reqwest::blocking::ClientBuilder {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    reqwest::blocking::Client::builder()
+        .https_only(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .user_agent("onde/0.1")
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(12))
+}
+
 fn fetch(url: &str) -> Result<Value, String> {
     static CLIENT: OnceLock<Result<reqwest::blocking::Client, reqwest::Error>> = OnceLock::new();
     let client = CLIENT
-        .get_or_init(|| {
-            let _ = rustls::crypto::ring::default_provider().install_default();
-            reqwest::blocking::Client::builder()
-                .https_only(true)
-                .redirect(reqwest::redirect::Policy::none())
-                .user_agent("onde/0.1")
-                .connect_timeout(Duration::from_secs(5))
-                .timeout(Duration::from_secs(12))
-                .build()
-        })
+        .get_or_init(|| public_client().build())
         .as_ref()
         .map_err(|_| CHART_ERROR)?;
-    let response = client
-        .get(url)
-        .send()
-        .and_then(|res| res.error_for_status())
-        .map_err(|_| CHART_ERROR)?;
+    let response = client.get(url).send().and_then(|res| res.error_for_status()).map_err(|_| CHART_ERROR)?;
+    read_json(response).map_err(|_| CHART_ERROR.to_owned())
+}
+
+pub(crate) fn read_json(response: reqwest::blocking::Response) -> Result<Value, &'static str> {
     let mut bytes = Vec::new();
     response
         .take(LIMIT + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| CHART_ERROR)?;
+        .map_err(|_| "interrupted response")?;
     if bytes.len() as u64 > LIMIT {
-        return Err(CHART_ERROR.into());
+        return Err("size limit");
     }
-    serde_json::from_slice(&bytes).map_err(|_| CHART_ERROR.into())
+    serde_json::from_slice(&bytes).map_err(|_| "invalid JSON")
 }
 
-fn read(db: &Connection, name: &str) -> Result<Option<(i64, String)>, String> {
+pub(crate) fn read(db: &Connection, name: &str) -> Result<Option<(i64, String)>, String> {
     db.query_row(
         "SELECT updated_at,value FROM discovery_cache WHERE name=?1",
         [name],
@@ -62,7 +63,7 @@ fn read(db: &Connection, name: &str) -> Result<Option<(i64, String)>, String> {
     .optional()
     .map_err(|e| catalog::Error::from(e).message())
 }
-fn save(db: &Connection, name: &str, now: i64, value: &str) -> Result<(), String> {
+pub(crate) fn save(db: &Connection, name: &str, now: i64, value: &str) -> Result<(), String> {
     db.execute(
         "INSERT INTO discovery_cache(name,updated_at,value) VALUES(?1,?2,?3)
         ON CONFLICT(name) DO UPDATE SET updated_at=excluded.updated_at,value=excluded.value",
@@ -76,19 +77,35 @@ fn country_code(value: &str) -> Option<String> {
         .then(|| value.to_ascii_uppercase())
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Regional {
     country: String,
+    language: String,
     podcasts: Vec<ShowItem>,
+    source: String,
     warning: Option<String>,
+}
+
+pub(crate) fn apple_lookup(ids: &[i64], country: &str, fetch: &impl Fn(&str) -> Result<Value, String>) -> Result<HashMap<i64, Value>, String> {
+    let mut records = HashMap::new();
+    for batch in ids.chunks(25) {
+        let ids_param = batch.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
+        let lookup = fetch(&format!("{LOOKUP}?id={ids_param}&country={country}&entity=podcast"))?;
+        let rows = lookup["results"].as_array().ok_or(CHART_ERROR)?;
+        for row in rows {
+            if let Some(id) = row["collectionId"].as_i64().or_else(|| row["trackId"].as_i64()) {
+                records.insert(id, row.clone());
+            }
+        }
+    }
+    Ok(records)
 }
 
 fn chart(
     db: &mut Connection,
     country: &str,
     fetch: &impl Fn(&str) -> Result<Value, String>,
-    key: &str,
-    now: i64,
 ) -> Result<Vec<ShowItem>, String> {
     let chart = fetch(&format!(
         "{CHART}/{}/podcasts/top/50/podcasts.json",
@@ -104,23 +121,7 @@ fn chart(
     if ids.is_empty() {
         return Err(CHART_ERROR.into());
     }
-    let ids_param = ids.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
-    let lookup = fetch(&format!(
-        "{LOOKUP}?id={ids_param}&country={country}&entity=podcast"
-    ))?;
-    let records: HashMap<i64, &Value> = lookup["results"]
-        .as_array()
-        .ok_or(CHART_ERROR)?
-        .iter()
-        .filter_map(|r| {
-            Some((
-                r["collectionId"]
-                    .as_i64()
-                    .or_else(|| r["trackId"].as_i64())?,
-                r,
-            ))
-        })
-        .collect();
+    let records = apple_lookup(&ids, country, fetch)?;
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(|e| catalog::Error::from(e).message())?;
@@ -159,7 +160,7 @@ fn chart(
             artwork_url: ["artworkUrl600", "artworkUrl100"]
                 .iter()
                 .find_map(|k| catalog::canonical_url(row[*k].as_str()?).ok()),
-            language: String::new(),
+            language: row["language"].as_str().and_then(crate::home::language_base).unwrap_or_default(),
             description: String::new(),
             episodes: vec![],
         };
@@ -178,83 +179,68 @@ fn chart(
     if shows.is_empty() {
         return Err(CHART_ERROR.into());
     }
-    save(
-        &tx,
-        key,
-        now,
-        &serde_json::to_string(&shows).map_err(|_| CHART_ERROR)?,
-    )?;
     tx.commit().map_err(|e| catalog::Error::from(e).message())?;
     Ok(shows)
 }
 
-fn load(
-    db: &mut Connection,
-    now: i64,
-    fetch: &impl Fn(&str) -> Result<Value, String>,
-) -> Result<Regional, String> {
-    let last = read(db, "country")?.and_then(|(time, s)| country_code(&s).map(|cc| (time, cc)));
-    let mut warning = None;
-    let country = match last {
-        Some((time, code)) if (0..21_600).contains(&(now - time)) => code,
-        old => match fetch(GEO)
-            .ok()
-            .and_then(|v| country_code(v["country"].as_str()?))
-        {
-            Some(code) => {
-                save(db, "country", now, &code)?;
-                code
-            }
-            None => {
-                warning = Some("Using your last detected country.".into());
-                old.ok_or(GEO_ERROR)?.1
-            }
-        },
-    };
-    let key = format!("chart:{country}");
-    let cached = read(db, &key)?.and_then(|(t, s)| {
-        serde_json::from_str::<Vec<ShowItem>>(&s)
-            .ok()
-            .map(|shows| (t, shows))
-    });
-    let podcasts = match cached {
-        Some((time, shows)) if (0..3600).contains(&(now - time)) => shows,
-        old => match chart(db, &country, fetch, &key, now) {
-            Ok(shows) => shows,
-            Err(_) => {
-                warning = Some(
-                    if old.is_some() {
-                        "Showing the last available chart."
-                    } else {
-                        CHART_ERROR
-                    }
-                    .into(),
-                );
-                old.map(|(_, v)| v).unwrap_or_default()
-            }
-        },
-    };
-    Ok(Regional {
-        country,
-        podcasts,
-        warning,
-    })
+
+// One primary language per country; this is a content default, not a claim about a person's language.
+// Countries without a configured mapping deliberately fall back to English.
+fn country_language(country: &str) -> &'static str {
+    match country {
+        "DE" | "AT" | "LI" | "CH" => "de",
+        "FR" | "MC" | "BE" | "LU" | "RE" | "GP" | "MQ" | "GF" | "NC" | "PF" | "SN" | "CI" | "BJ" | "BF" | "TG" | "NE" | "ML" | "GN" | "CD" | "CG" | "GA" | "DJ" | "HT" => "fr",
+        "ES" | "MX" | "AR" | "CL" | "CO" | "PE" | "VE" | "EC" | "BO" | "PY" | "UY" | "CR" | "PA" | "GT" | "HN" | "SV" | "NI" | "DO" | "CU" | "PR" | "GQ" => "es",
+        "BR" | "PT" | "AO" | "MZ" | "CV" | "GW" | "ST" => "pt",
+        "IT" | "SM" | "VA" => "it",
+        "IR" | "AF" => "fa", "TR" => "tr", "RU" | "BY" => "ru", "UA" => "uk",
+        "JP" => "ja", "KR" | "KP" => "ko", "CN" | "TW" | "HK" | "MO" => "zh",
+        "NL" | "SR" => "nl", "SE" => "sv", "NO" => "no", "DK" => "da", "FI" => "fi", "IS" => "is",
+        "PL" => "pl", "CZ" => "cs", "SK" => "sk", "HU" => "hu", "RO" | "MD" => "ro", "BG" => "bg",
+        "GR" | "CY" => "el", "HR" => "hr", "RS" | "ME" => "sr", "BA" => "bs", "SI" => "sl", "MK" => "mk", "AL" | "XK" => "sq",
+        "EE" => "et", "LV" => "lv", "LT" => "lt", "AM" => "hy", "GE" => "ka", "AZ" => "az", "KZ" => "kk", "UZ" => "uz", "KG" => "ky", "TJ" => "tg", "TM" => "tk",
+        "SA" | "AE" | "EG" | "IQ" | "JO" | "LB" | "SY" | "PS" | "OM" | "YE" | "KW" | "QA" | "BH" | "MA" | "DZ" | "TN" | "LY" | "SD" | "MR" => "ar",
+        "IL" => "he", "IN" => "hi", "PK" => "ur", "BD" => "bn", "LK" => "si", "NP" => "ne",
+        "ID" => "id", "MY" | "BN" => "ms", "PH" => "tl", "TH" => "th", "VN" => "vi", "KH" => "km", "LA" => "lo", "MM" => "my", "MN" => "mn",
+        "ET" => "am", "SO" => "so", "TZ" | "KE" => "sw", "RW" => "rw", "BI" => "rn", "MG" => "mg",
+        _ => "en",
+    }
 }
 
-// Bound additional network calls, do not hold a SQLite write transaction while fetching.
+fn country(db: &Connection, now: i64, fetch: &impl Fn(&str) -> Result<Value, String>) -> Result<(String, Option<String>), String> {
+    let previous = read(db, "country")?.and_then(|(t,s)| country_code(&s).map(|cc| (t,cc)));
+    if let Some((t, cc)) = &previous {
+        if (0..3600).contains(&(now - t)) { return Ok((cc.clone(), None)); }
+    }
+    if let Some(cc) = fetch(GEO).ok().and_then(|v| country_code(v["country"].as_str()?)) {
+        save(db, "country", now, &cc)?;
+        return Ok((cc, None));
+    }
+    previous.map(|(_,cc)| (cc, Some("Using your last detected country.".into()))).ok_or_else(|| GEO_ERROR.into())
+}
+
+fn filter_language(db: &Connection, shows: Vec<ShowItem>, target: &str) -> Result<Vec<ShowItem>, String> {
+    let mut out = Vec::new();
+    for show in shows {
+        let language: Option<String> = db.query_row("SELECT language FROM podcasts WHERE id=?1", [&show.local_id], |r| r.get(0)).optional().map_err(|e| catalog::Error::from(e).message())?;
+        if language.as_deref().and_then(crate::home::language_base).as_deref() == Some(target) { out.push(show); }
+    }
+    Ok(out)
+}
+
+// Apple charts describe a storefront, not a podcast language. Resolve missing
+// language metadata using the existing authenticated directory helper. Bound
+// concurrent requests and never mark a feed as verified on a failed lookup.
 fn enrich_languages(db: &Connection, shows: &[ShowItem], now: i64) -> Result<(), String> {
     let storage = |e| catalog::Error::from(e).message();
     let mut pending = Vec::new();
     for show in shows {
-        let (url, language): (String, String) = db.query_row(
-            "SELECT feed_url,language FROM podcasts WHERE id=?1", [&show.local_id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        ).map_err(storage)?;
+        let (url, language): (String, String) = db.query_row("SELECT feed_url,language FROM podcasts WHERE id=?1", [&show.local_id], |r| Ok((r.get(0)?, r.get(1)?))).map_err(storage)?;
+        let key = format!("suggest-language-v1:{}", show.local_id);
+        if read(db, &key)?.is_some_and(|(t, _)| (0..86400).contains(&(now - t))) { continue; }
         if crate::home::language_base(&language).is_some() { continue; }
-        let key = format!("language:{}", show.local_id);
-        if read(db, &key)?.is_some_and(|(time, _)| (0..1800).contains(&(now - time))) { continue; }
         pending.push((show.local_id.clone(), url, key, language));
-        if pending.len() == 16 { break; }
+        if pending.len() == 24 { break; }
     }
     for batch in pending.chunks(4) {
         let results = std::thread::scope(|scope| {
@@ -264,11 +250,65 @@ fn enrich_languages(db: &Connection, shows: &[ShowItem], now: i64) -> Result<(),
         for ((id, _, key, previous), language) in batch.iter().zip(results) {
             if let Some(language) = language {
                 db.execute("UPDATE podcasts SET language=?1 WHERE id=?2 AND language=?3", params![language,id,previous]).map_err(storage)?;
+                save(db, key, now, "verified")?;
             }
-            save(db, key, now, "checked")?;
         }
     }
     Ok(())
+}
+
+const SUGGESTION_MIN: usize = 6;
+fn suggestions(db: &mut Connection, now: i64) -> Result<Regional, String> {
+    let (country, geo_warning) = country(db, now, &fetch)?;
+    let target = country_language(&country);
+    let key = format!("suggestions-v1:{country}:{target}");
+    let old = read(db, &key)?.and_then(|(t, s)| serde_json::from_str::<Regional>(&s).ok().map(|v| (t,v)));
+    if let Some((t, mut cached)) = old.clone() {
+        if (0..3600).contains(&(now-t)) {
+            cached.podcasts = filter_language(db, cached.podcasts, target)?;
+            if !cached.podcasts.is_empty() { cached.warning = geo_warning; return Ok(cached); }
+        }
+    }
+    let mut shows = match chart(db, &country, &fetch) {
+        Ok(shows) => { enrich_languages(db, &shows, now)?; filter_language(db, shows, target)? },
+        Err(_) => vec![],
+    };
+    let mut source = "Apple Podcasts".to_owned();
+    let mut warning = geo_warning;
+    if shows.len() < SUGGESTION_MIN {
+        match crate::directory::regional_trending(db, target) {
+            Ok(more) => {
+                let mut seen: HashSet<_> = shows.iter().map(|s| s.local_id.clone()).collect();
+                let had_apple = !shows.is_empty();
+                let before = shows.len();
+                shows.extend(more.into_iter().filter(|s| seen.insert(s.local_id.clone())));
+                if shows.len() > before { source = if had_apple { "Apple Podcasts + PodcastIndex" } else { "PodcastIndex" }.into(); }
+            }
+            Err(_) if shows.is_empty() => {
+                if let Some((_, mut previous)) = old.clone() {
+                    previous.podcasts = filter_language(db, previous.podcasts, target)?;
+                    if !previous.podcasts.is_empty() { previous.warning = Some("Showing the last available suggestions.".into()); return Ok(previous); }
+                }
+                return Err("Couldn't load suggestions for your detected country.".into());
+            }
+            Err(_) => warning = Some("Only the available Apple Podcasts suggestions are shown.".into()),
+        }
+    }
+    shows = filter_language(db, shows, target)?;
+    shows.truncate(24);
+    if shows.is_empty() {
+        if let Some((_, mut previous)) = old {
+            previous.podcasts = filter_language(db, previous.podcasts, target)?;
+            if !previous.podcasts.is_empty() {
+                previous.warning = Some("Showing the last available suggestions.".into());
+                return Ok(previous);
+            }
+        }
+        return Err("No podcasts matching your detected country's language were found.".into());
+    }
+    let result = Regional { country, language: target.into(), podcasts: shows, source, warning };
+    if !result.podcasts.is_empty() { save(db, &key, now, &serde_json::to_string(&result).map_err(|_| CHART_ERROR)?)?; }
+    Ok(result)
 }
 
 #[tauri::command]
@@ -278,83 +318,28 @@ pub(crate) async fn get_regional_podcasts(app: AppHandle) -> Result<Regional, St
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let mut db = open_catalog(&app)?;
-        let now = db
-            .query_row("SELECT unixepoch()", [], |r| r.get(0))
-            .map_err(|e| catalog::Error::from(e).message())?;
-        let mut result = load(&mut db, now, &fetch)?;
-        enrich_languages(&db, &result.podcasts, now)?;
-        // The chart keeps its original rank; only verified English feeds are eligible for Home.
-        let mut english = Vec::new();
-        for show in result.podcasts {
-            let language: String = db.query_row("SELECT language FROM podcasts WHERE id=?1", [&show.local_id], |r| r.get(0))
-                .map_err(|e| catalog::Error::from(e).message())?;
-            if crate::home::language_base(&language).as_deref() == Some("en") { english.push(show); }
-        }
-        result.podcasts = english;
-        Ok(result)
-    })
-    .await
-    .map_err(|_| "The regional chart request was interrupted.".to_string())?
+        let now = db.query_row("SELECT unixepoch()", [], |r| r.get(0)).map_err(|e| catalog::Error::from(e).message())?;
+        suggestions(&mut db, now)
+    }).await.map_err(|_| "The regional suggestions request was interrupted.".to_string())?
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::TestFile;
-    use serde_json::json;
-
     #[test]
-    fn country_chart_preserves_rank_feed_identity_and_offline_region() {
-        let file = TestFile::new();
+    fn country_mapping() {
+        for (cc, lang) in [("US","en"),("GB","en"),("CA","en"),("AU","en"),("DE","de"),("FR","fr"),("IR","fa"),("JP","ja"),("BR","pt")] {
+            assert_eq!(country_language(cc), lang);
+        }
+    }
+    #[test]
+    fn storefront_is_not_language() {
+        let file = catalog::TestFile::new();
         let mut db = catalog::open(&file.0).unwrap();
-        let api = |url: &str| {
-            Ok(if url == GEO {
-                json!({"country":"fr","ip":"discard-this"})
-            } else if url == format!("{CHART}/fr/podcasts/top/50/podcasts.json") {
-                json!({"feed":{"results":[{"id":"12"},{"id":"11"},{"id":"13"}]}})
-            } else {
-                assert_eq!(
-                    url,
-                    format!("{LOOKUP}?id=12,11,13&country=FR&entity=podcast")
-                );
-                json!({"results":[{"collectionId":11,"collectionName":"Second","feedUrl":"https://radio.example.org/b"},
-                {"collectionId":12,"collectionName":"First","artistName":"Broadcaster","genres":["Arts","Podcasts"],"feedUrl":"https://radio.example.org/a"}]})
-            })
-        };
-        let chart = load(&mut db, 100, &api).unwrap();
-        assert_eq!(chart.country, "FR");
-        assert_eq!(
-            chart
-                .podcasts
-                .iter()
-                .map(|s| s.title.as_str())
-                .collect::<Vec<_>>(),
-            ["First", "Second"]
-        );
-        assert_eq!(chart.podcasts[0].category, "Arts");
-        assert_eq!(read(&db, "country").unwrap().unwrap().1, "FR");
-        assert_eq!(
-            load(&mut db, 1000, &|_| panic!("fresh cache"))
-                .unwrap()
-                .podcasts
-                .len(),
-            2
-        );
-        drop(db);
-        let mut db = catalog::open(&file.0).unwrap();
-        let stale = load(&mut db, 86_400, &|_| Err("offline".into())).unwrap();
-        assert_eq!(stale.country, "FR");
-        assert!(stale.warning.is_some());
-        assert_eq!(stale.podcasts[0].local_id, chart.podcasts[0].local_id);
-        let moved = load(&mut db, 90_000, &|url| {
-            if url == GEO {
-                Ok(json!({"country":"DE"}))
-            } else {
-                Err("offline".into())
-            }
-        })
-        .unwrap();
-        assert_eq!(moved.country, "DE");
-        assert!(moved.podcasts.is_empty() && moved.warning.is_some());
+        let api = |url: &str| Ok(if url.contains("/podcasts/top/") { serde_json::json!({"feed":{"results":[{"id":"12"},{"id":"11"}]}}) } else { serde_json::json!({"results":[{"collectionId":11,"collectionName":"French","feedUrl":"https://example.org/b","language":"fr"},{"collectionId":12,"collectionName":"German","feedUrl":"https://example.org/a","language":"de"}]}) });
+        let items = chart(&mut db, "DE", &api).unwrap();
+        let items = filter_language(&db, items, "de").unwrap();
+        assert_eq!(items.len(),1);
+        assert_eq!(items[0].title,"German");
     }
 }

@@ -265,7 +265,7 @@
     var(--layout-content-padding);
 }
 .content:focus-visible {
-  outline-offset: -3px;
+  outline: none;
 }
 .section-link,
 .detail-back {
@@ -390,22 +390,8 @@
 .detail-cover-art {
   width: clamp(5rem, 13vw, 8rem);
 }
-.local-records .media-cover,
-.queue-select .media-cover,
-.episode-list .media-cover {
+.local-records .media-cover {
   width: 2.75rem;
-}
-.local-records.catalog-episodes li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.catalog-episodes li > a {
-  flex: 1;
-  min-width: 0;
-}
-.catalog-episodes li > button {
-  margin-inline-end: 0.25rem;
 }
 .episode-batch {
   content-visibility: auto;
@@ -424,81 +410,6 @@
   display: grid;
   justify-items: start;
   gap: 0.5rem;
-}
-.episode-skeleton {
-  overflow: hidden;
-}
-.skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 4rem;
-  padding: 0.6rem 0.5rem;
-}
-.skeleton-row + .skeleton-row {
-  border-top: 1px solid var(--border);
-}
-.skeleton-cover,
-.skeleton-lines i {
-  background: var(--muted);
-  border-radius: var(--radius);
-}
-.skeleton-cover {
-  position: relative;
-  overflow: hidden;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-}
-.skeleton-lines {
-  display: grid;
-  flex: 1;
-  gap: 0.45rem;
-}
-.skeleton-lines i {
-  display: block;
-  width: min(78%, 24rem);
-  height: 0.7rem;
-}
-.skeleton-lines i + i {
-  width: min(44%, 12rem);
-  height: 0.5rem;
-}
-.skeleton-row:nth-child(even) .skeleton-lines i:first-child {
-  width: min(64%, 18rem);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      100deg,
-      transparent,
-      var(--surface-hover),
-      transparent
-    );
-    animation: archive-sweep 1.35s ease-in-out infinite;
-  }
-  .skeleton-lines {
-    animation: archive-pulse 1.35s ease-in-out infinite alternate;
-  }
-}
-@keyframes archive-sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-@keyframes archive-pulse {
-  from {
-    opacity: 0.48;
-  }
-  to {
-    opacity: 1;
-  }
 }
 .directory-shows .row-info strong {
   overflow-wrap: anywhere;
@@ -591,7 +502,6 @@
 }
 .button,
 .nav-item,
-.queue-select,
 .menu-item {
   transition:
     background-color var(--transition-fast),
@@ -618,9 +528,7 @@
   width: 0.85rem;
 }
 .button-ghost:hover:not(:disabled),
-.menu-item[data-highlighted],
-.queue-select:hover,
-.episode-list a:hover {
+.menu-item[data-highlighted] {
   background: var(--surface-hover);
 }
 .button-control {
@@ -777,10 +685,7 @@ progress::-moz-progress-bar {
   background: var(--queue);
   color: var(--queue-foreground);
 }
-.queue-heading,
-.now-row,
-.queue-list li,
-.queue-select {
+.queue-heading {
   display: flex;
   align-items: center;
 }
@@ -802,16 +707,6 @@ progress::-moz-progress-bar {
   letter-spacing: 0.22em;
   margin-bottom: 0.78rem;
 }
-.now-row {
-  width: 100%;
-  align-items: flex-start;
-  gap: 0.9rem;
-  text-align: left;
-}
-.now-row .episode-art {
-  flex: none;
-  width: 34%;
-}
 .row-info {
   min-width: 0;
   flex: 1;
@@ -821,34 +716,6 @@ progress::-moz-progress-bar {
 }
 .queue hr {
   margin-block: 0.67rem 1rem;
-}
-.queue-list {
-  display: grid;
-  gap: 0.55rem;
-}
-.queue-list li {
-  gap: 0.15rem;
-}
-.queue-select,
-.episode-list a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-  gap: 0.65rem;
-  text-align: left;
-  border-radius: 0.4rem;
-}
-.queue-select img {
-  width: 3.15rem;
-  aspect-ratio: 1.08;
-  border-radius: 0.45rem;
-}
-.queue-list .button {
-  width: 1.2rem;
-}
-.queue-list .button svg {
-  width: 1.05rem;
 }
 .player {
   grid-area: player;
@@ -980,9 +847,6 @@ progress::-moz-progress-bar {
 .slider[data-disabled] {
   opacity: 0.46;
 }
-.episode-list a:focus-visible {
-  outline-offset: -2px;
-}
 .popover,
 .tooltip,
 .detail-dialog {
@@ -1060,23 +924,6 @@ progress::-moz-progress-bar {
   font-size: 1.35rem;
   margin-block: 1.1rem 0.5rem;
 }
-.episode-list {
-  display: grid;
-  gap: 0.55rem;
-}
-.episode-list a {
-  width: 100%;
-  padding: 0.5rem;
-  background: var(--card);
-}
-.episode-list img {
-  width: 3rem;
-  aspect-ratio: 1;
-  border-radius: 0.4rem;
-}
-.episode-list svg {
-  margin-right: 0.55rem;
-}
 .theme-choices {
   display: flex;
   gap: 1rem;
@@ -1123,8 +970,7 @@ progress::-moz-progress-bar {
     gap: 0.55rem;
     padding: 0.5rem;
   }
-  .continue-info strong + .caption,
-  .now-row strong + .caption {
+  .continue-info strong + .caption {
     font-size: 0.84rem;
     letter-spacing: -0.02em;
   }
@@ -1134,19 +980,6 @@ progress::-moz-progress-bar {
   .queue {
     padding-left: 0.95rem;
     padding-right: 0.7rem;
-  }
-  .now-row {
-    gap: 0.55rem;
-  }
-  .queue-select {
-    gap: 0.48rem;
-  }
-  .queue-select img {
-    width: 2.55rem;
-    aspect-ratio: 1;
-  }
-  .queue-list {
-    gap: 0.75rem;
   }
   .player {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) auto minmax(
@@ -1182,9 +1015,6 @@ progress::-moz-progress-bar {
   }
   .queue-heading {
     margin-bottom: 0.75rem;
-  }
-  .queue-list {
-    gap: 0.58rem;
   }
   .podcast-grid {
     gap: 0.62rem;
@@ -1248,8 +1078,7 @@ progress::-moz-progress-bar {
 .shelf-scroll:focus-visible {
   outline-offset: -2px;
 }
-.shelf-scroll .directory-shows,
-.shelf-loading {
+.shelf-scroll .directory-shows {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--show-width);
@@ -1302,21 +1131,8 @@ progress::-moz-progress-bar {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.shelf-loading {
-  overflow: hidden;
-}
-.shelf-loading span {
-  aspect-ratio: 1;
-  background: var(--muted);
-  border-radius: var(--card-radius);
-}
 .like-action[aria-pressed="true"] {
   color: var(--accent-text);
-}
-.episode-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 .home-sections .empty .section-link {
   display: inline-flex;
@@ -1328,9 +1144,6 @@ progress::-moz-progress-bar {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .shelf-loading span {
-    animation: archive-pulse 1.35s ease-in-out infinite alternate;
-  }
   .checking-feeds {
     animation: check-feeds 1.4s linear infinite;
   }

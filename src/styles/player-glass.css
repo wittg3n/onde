@@ -1,0 +1,49 @@
+/* Onde — floating glass player. Load after desktop-layout.css. */
+:root {
+  --player-glass-opacity: 78%;
+  --player-glass-blur: 24px;
+  --player-glass-highlight: 65%;
+  --player-glass-shadow: 12%;
+}
+.dark {
+  --player-glass-opacity: 68%;
+  --player-glass-highlight: 12%;
+  --player-glass-shadow: 38%;
+}
+
+/* Solid fallback: retain the original non-overlapping layout. */
+.app-shell > .player {
+  background: var(--player);
+  border-color: var(--player-border);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--shell-shadow) 12%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Scroll content beneath the player, without moving the player or header. */
+  .app-shell > .content {
+    grid-row: 2 / 4;
+    padding-bottom: calc(var(--layout-player-height) + 22px);
+    scroll-padding-bottom: calc(var(--layout-player-height) + 22px);
+  }
+
+  /* Same behavior for the docked queue, not the modal queue sheet. */
+  .app-shell > .queue:not(.queue-sheet) {
+    grid-row: 2 / 4;
+    padding-bottom: calc(var(--layout-player-height) + 1rem);
+    scroll-padding-bottom: calc(var(--layout-player-height) + 1rem);
+  }
+
+  .app-shell > .player {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--foreground) 5%, transparent),
+      transparent 72%
+    ), color-mix(in srgb, var(--player) var(--player-glass-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--player-glass-blur)) saturate(145%);
+    backdrop-filter: blur(var(--player-glass-blur)) saturate(145%);
+    border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--brand-ivory) var(--player-glass-highlight), transparent),
+      0 8px 28px color-mix(in srgb, var(--shell-shadow) var(--player-glass-shadow), transparent);
+  }
+}

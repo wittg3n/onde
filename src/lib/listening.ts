@@ -3,7 +3,7 @@ import type { Episode } from "../domain/catalog";
 import { episodeById, showById } from "../mocks/catalog";
 import type { DirectoryEpisode, DirectoryPodcast } from "./directory";
 import type { LocalEpisode } from "./local-catalog";
-import { catalogTrack } from "./episode-media";
+import { catalogTrack, getMediaOrigin } from "./episode-media";
 
 interface Activity {
   episode: LocalEpisode | DirectoryEpisode;
@@ -34,17 +34,28 @@ export async function readCollections() {
   };
   let followedShows: DirectoryPodcast[] = [];
   if (isTauri()) {
-    const data = await invoke<{
+    const dataRequest = invoke<{
       activity: Activity[];
       subscriptions: DirectoryPodcast[];
     }>("get_listening_state");
+    // Start the local listener while SQLite is loading. Neither operation
+    // fetches the actual audio. Catch the speculative promise even if no
+    // stored track needs media or the database read fails.
+    const originResult = getMediaOrigin().then(
+      value => ({ ok: true as const, value }),
+      error => ({ ok: false as const, error }),
+    );
+    const data = await dataRequest;
     const needsMedia = data.activity.some(
       ({ episode }) =>
         episode.artworkId || episode.podcastArtworkId || episode.audioId,
     );
-    const origin = needsMedia
-      ? await invoke<string>("get_media_origin")
-      : undefined;
+    let origin: string | undefined;
+    if (needsMedia) {
+      const result = await originResult;
+      if (!result.ok) throw result.error;
+      origin = result.value;
+    }
     const rows = data.activity.map((row) => {
       const track = catalogTrack(row.episode, origin);
       tracks[track.id] = track;

@@ -33,7 +33,10 @@ pub(crate) async fn get_media_origin(
         .get_or_try_init(|| async { start(path, publisher::client()?).await })
         .await
         .cloned()
-        .map_err(|_: Status| "Couldn't start the local media player. Try again.".to_string())
+        .map_err(|status: Status| {
+            crate::diagnostics::record(&format!("media listener startup failed HTTP {}", status.as_u16()));
+            "Couldn't start the local media player. Try again.".to_string()
+        })
 }
 
 struct Service {
@@ -73,6 +76,7 @@ async fn start(db: PathBuf, client: Client) -> Result<String> {
             tokio::spawn(async move {
                 let _slot = slot;
                 if let Err(status) = serve(&mut socket, &service).await {
+                    crate::diagnostics::record(&format!("media local HTTP {}", status.as_u16()));
                     let _ = send_headers(
                         &mut socket,
                         status,
@@ -87,6 +91,7 @@ async fn start(db: PathBuf, client: Client) -> Result<String> {
             });
         }
     });
+    crate::diagnostics::record("media loopback listener ready");
     Ok(origin)
 }
 
@@ -310,7 +315,11 @@ async fn serve(socket: &mut TcpStream, service: &Service) -> Result<()> {
         .acquire()
         .await
         .map_err(|_| Status::SERVICE_UNAVAILABLE)?;
-    stream_audio(socket, &service.client, &source.url, request).await
+    let result = stream_audio(socket, &service.client, &source.url, request).await;
+    if let Err(status) = &result {
+        eprintln!("[onde-media] audio id={id} failed: local status={status}");
+    }
+    result
 }
 
 fn partial_bounds(value: &str, request: Range) -> Result<(u64, String)> {
@@ -336,7 +345,14 @@ async fn stream_audio(
     let mut upstream =
         publisher::fetch(client, url, request.head, request.range.as_deref()).await?;
     let status = upstream.status();
+    crate::diagnostics::record(&format!("audio upstream HTTP {}", status.as_u16()));
     let headers = upstream.headers();
+    eprintln!(
+        "[onde-media] audio id={} upstream host={} status={} request_range={:?} content_type={:?} content_range={:?} content_length={:?}",
+        request.id, upstream.url().host_str().unwrap_or("unknown"), status,
+        request.range, headers.get(header::CONTENT_TYPE),
+        headers.get(header::CONTENT_RANGE), headers.get(header::CONTENT_LENGTH)
+    );
     let mut length = headers
         .get(header::CONTENT_LENGTH)
         .map(|v| {
@@ -366,6 +382,7 @@ async fn stream_audio(
         return Ok(());
     }
     if !matches!(status, Status::OK | Status::PARTIAL_CONTENT) {
+        eprintln!("[onde-media] upstream HTTP status rejected: {status}");
         return Err(Status::BAD_GATEWAY);
     }
     let range = if status == Status::PARTIAL_CONTENT {
@@ -378,8 +395,12 @@ async fn stream_audio(
             .get(header::CONTENT_RANGE)
             .and_then(|v| v.to_str().ok())
             .ok_or(Status::BAD_GATEWAY)?;
-        let (expected, normalized) = partial_bounds(value, range)?;
+        let (expected, normalized) = partial_bounds(value, range).map_err(|status| {
+            eprintln!("[onde-media] invalid or mismatched Content-Range");
+            status
+        })?;
         if length.is_some_and(|n| n != expected) {
+            eprintln!("[onde-media] Content-Length does not match Content-Range: expected={expected}, received={length:?}");
             return Err(Status::BAD_GATEWAY);
         }
         length = Some(expected);

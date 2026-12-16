@@ -1,4 +1,4 @@
-mod feed;
+pub(crate) mod feed;
 pub(crate) mod subscriptions;
 #[cfg(test)]
 mod tests;
@@ -16,7 +16,7 @@ use tauri::{AppHandle, Manager};
 pub(crate) struct PublisherFeeds(pub(crate) std::sync::OnceLock<reqwest::Client>);
 
 impl PublisherFeeds {
-    fn fetch(&self, url: &str) -> Result<feed::Document, String> {
+    pub(crate) fn fetch(&self, url: &str) -> Result<feed::Document, String> {
         if self.0.get().is_none() {
             let client = crate::media::publisher::client()
                 .map_err(|_| "Couldn't open the publisher feed client.")?;
@@ -369,3 +369,5 @@ pub(crate) async fn get_podcast_episode_page(
     .await
     .map_err(|_| "The episode archive request was interrupted.".to_string())?
 }
+
+pub(crate) mod queue;

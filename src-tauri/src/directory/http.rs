@@ -15,12 +15,11 @@ use std::{
 use url::Url;
 
 const MAX_BYTES: usize = 2 * 1024 * 1024;
-const KEY: &str = "PODCAST_INDEX_API_KEY";
-const SECRET: &str = "PODCAST_INDEX_API_SECRET";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Failure {
     Credentials,
+    CredentialStore(crate::production_config::ConfigError),
     Authentication,
     Offline,
     RateLimited,
@@ -38,6 +37,7 @@ impl Failure {
             Self::Credentials => {
                 "Set PODCAST_INDEX_API_KEY and PODCAST_INDEX_API_SECRET for the desktop app."
             }
+            Self::CredentialStore(error) => error.message(),
             Self::Authentication => {
                 "Podcast Index rejected the credentials. Check the key, secret and system clock."
             }
@@ -65,33 +65,9 @@ struct Credentials {
 
 impl Credentials {
     fn read() -> Result<Self, Failure> {
-        let key = std::env::var(KEY).ok();
-        let secret = std::env::var(SECRET).ok();
-        #[cfg(debug_assertions)]
-        let (key, secret) = if key.is_none() && secret.is_none() {
-            let (mut key, mut secret) = (None, None);
-            let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.env");
-            if let Ok(entries) = dotenvy::from_path_iter(file) {
-                for entry in entries {
-                    let (name, value) = entry.map_err(|_| Failure::Credentials)?;
-                    match name.as_str() {
-                        KEY => key = Some(value),
-                        SECRET => secret = Some(value),
-                        _ => {}
-                    }
-                }
-            }
-            (key, secret)
-        } else {
-            (key, secret)
-        };
-        let key = key
-            .filter(|v| !v.trim().is_empty())
-            .ok_or(Failure::Credentials)?;
-        let secret = secret
-            .filter(|v| !v.trim().is_empty())
-            .ok_or(Failure::Credentials)?;
-        Ok(Self { key, secret })
+        let (key, secret) = crate::production_config::podcast_index_credentials()
+            .map_err(Failure::CredentialStore)?;
+        Ok(Self { key: key.to_owned(), secret: secret.to_owned() })
     }
 
     fn headers(&self, now: i64) -> Result<HeaderMap, Failure> {
@@ -206,8 +182,8 @@ pub(super) fn fetch_with_limit(url: &Url, limit: usize) -> Result<Value, Failure
     {
         return Err(Failure::Invalid);
     }
-    let credentials = Credentials::read()?;
-    let client = client()?;
+    let credentials = Credentials::read().inspect_err(|error| crate::diagnostics::record(error.message()))?;
+    let client = client().inspect_err(|error| crate::diagnostics::record(error.message()))?;
     let response: Response = with_retry(
         || {
             let headers = credentials
@@ -218,11 +194,13 @@ pub(super) fn fetch_with_limit(url: &Url, limit: usize) -> Result<Value, Failure
                 .headers(headers)
                 .send()
                 .map_err(|e| {
+                    crate::diagnostics::record(&format!("directory transport failure connect={} timeout={}", e.is_connect(), e.is_timeout()));
                     (
                         Failure::Offline,
                         (e.is_connect() || e.is_timeout()).then(|| Duration::from_millis(350)),
                     )
                 })?;
+            crate::diagnostics::record(&format!("directory HTTP {}", response.status().as_u16()));
             if !response.status().is_success() {
                 return Err(status_policy(
                     response.status(),
@@ -234,7 +212,7 @@ pub(super) fn fetch_with_limit(url: &Url, limit: usize) -> Result<Value, Failure
         std::thread::sleep,
     )?;
     let size = response.content_length();
-    bounded_json(response, size, limit)
+    bounded_json(response, size, limit).inspect_err(|error| crate::diagnostics::record(error.message()))
 }
 
 #[cfg(test)]

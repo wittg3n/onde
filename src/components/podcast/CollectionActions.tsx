@@ -6,7 +6,7 @@ import { Button, IconButton } from "../ui/primitives";
 
 export function SubscribeButton({ show, compact = false }: { show: DirectoryPodcast; compact?: boolean }) {
   const subscribed = usePlayer(s => s.subscriptions.includes(show.localId));
-  const busy = usePlayer(s => s.pendingActions.includes("show:" + show.localId));
+  const busy = usePlayer(s => !s.ready || s.pendingActions.includes("show:" + show.localId));
   const subscribe = usePlayer(s => s.subscribe);
   const props = { "aria-pressed": subscribed, disabled: busy, onClick: () => subscribe(show.localId, show) };
   const label = (subscribed ? "Unsubscribe from " : "Subscribe to ") + show.title;
@@ -17,7 +17,7 @@ export function SubscribeButton({ show, compact = false }: { show: DirectoryPodc
 
 export function LikeButton({ episode, compact = false }: { episode: Episode; compact?: boolean }) {
   const liked = usePlayer(s => trackIds(episode).some(id => s.favorites.includes(id)));
-  const busy = usePlayer(s => s.pendingActions.includes("like:" + episode.id));
+  const busy = usePlayer(s => !s.ready || s.pendingActions.includes("like:" + episode.id));
   const favorite = usePlayer(s => s.favorite);
   const label = (liked ? "Unlike " : "Like ") + episode.title;
   const props = { "aria-pressed": liked, disabled: busy, onClick: () => favorite(episode) };

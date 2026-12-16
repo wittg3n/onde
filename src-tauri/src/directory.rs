@@ -150,7 +150,7 @@ impl DirectoryRequest {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShowItem {
     pub local_id: String,
@@ -705,4 +705,48 @@ pub(crate) fn lookup_feed_language(feed_url: &str) -> Option<String> {
     let language = text(&body["feed"], "language", 128);
     crate::home::language_base(&language)?;
     Some(language)
+}
+
+
+// Only the regional suggestion fallback uses PodcastIndex's ranking on Home.
+// Filter the current response, not an old directory cache or a stored language.
+pub(crate) fn regional_trending(db: &mut Connection, language: &str) -> Result<Vec<ShowItem>, String> {
+    let request = DirectoryRequest::Trending { category: None, language: Some(language.into()) };
+    let url = request.url().map_err(|e| e.message())?;
+    let body = http::fetch(&url).map_err(|e| e.message().to_owned())?;
+    regional_response(db, language, &body)
+}
+
+fn regional_response(db: &mut Connection, language: &str, body: &Value) -> Result<Vec<ShowItem>, String> {
+    if !(body["status"] == true || body["status"] == "true") { return Err(Failure::Invalid.message().into()); }
+    let rows = body["feeds"].as_array().ok_or(Failure::Invalid.message())?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|e| catalog::Error::from(e).message())?;
+    let mut shows = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for row in rows {
+        if crate::home::language_base(&text(row, "language", 128)).as_deref() != Some(language) { continue; }
+        if let Some(show) = read_show(&tx, row).map_err(|e| e.message())? {
+            if seen.insert(show.local_id.clone()) { shows.push(show); }
+        }
+    }
+    tx.commit().map_err(|e| catalog::Error::from(e).message())?;
+    Ok(shows)
+}
+
+#[cfg(test)]
+mod regional_language_tests {
+    use super::*;
+    #[test]
+    fn regional_fallback_checks_each_response_language() {
+        let file = catalog::TestFile::new();
+        let mut db = catalog::open(&file.0).unwrap();
+        let body = serde_json::json!({"status":"true","feeds":[
+            {"id":1,"url":"https://example.org/a","title":"German","language":"de-DE"},
+            {"id":2,"url":"https://example.org/b","title":"English","language":"en"},
+            {"id":3,"url":"https://example.org/c","title":"Unknown"}
+        ]});
+        let result = regional_response(&mut db,"de",&body).unwrap();
+        assert_eq!(result.len(),1);
+        assert_eq!(result[0].title,"German");
+    }
 }

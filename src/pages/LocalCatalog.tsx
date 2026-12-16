@@ -1,21 +1,22 @@
+import { ErrorState } from "../components/ui/ErrorState";
+import { EmptyState } from "../components/ui/EmptyState";
 import { isTauri } from "@tauri-apps/api/core";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Podcast, Search } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { Button } from "../components/ui/primitives";
 import {
   EpisodeArchive,
-  EpisodeSkeleton,
   useEpisodeArchive,
 } from "../components/podcast/EpisodeArchive";
 import { useDirectory } from "../lib/directory";
 import {
   Artwork,
   CatalogEpisodeList,
-  CatalogEpisodeHeader,
 } from "../components/podcast/CatalogMedia";
-import { mediaUrl, useMediaOrigin } from "../lib/episode-media";
+import { catalogTrack, mediaUrl, useMediaOrigin } from "../lib/episode-media";
 import { useLocalCatalog } from "../lib/local-catalog";
 import { SubscribeButton } from "../components/podcast/CollectionActions";
+import { CatalogEpisodeDetails, EpisodeBack, EpisodeDetailsSkeleton } from "../components/podcast/EpisodeDetails";
+import { PodcastBack, PodcastDetailsSkeleton, PodcastOverview } from "../components/podcast/PodcastDetails";
 
 function CatalogStatus({
   error,
@@ -30,16 +31,7 @@ function CatalogStatus({
         Reading the local catalog…
       </p>
     );
-  return (
-    <div className="catalog-status">
-      <p className="empty" role="alert">
-        {typeof error === "string" ? error : "Couldn’t read the local catalog."}
-      </p>
-      <Button size="text" className="detail-action" onClick={retry}>
-        Try again
-      </Button>
-    </div>
-  );
+  return <ErrorState variant="page" title="Couldn’t open the local catalog" error={error} retry={retry} />;
 }
 
 export function LocalCatalogResults({
@@ -58,13 +50,14 @@ export function LocalCatalogResults({
   return (
     <section>
       <h2>{library ? "Cached podcasts" : "On this device"}</h2>
-      {result.isError || !items ? (
+      {!items ? (
         <CatalogStatus
           error={result.error}
           retry={() => void result.refetch()}
         />
       ) : (
         <>
+          {result.isError && <ErrorState title="Couldn’t refresh the local catalog" error={result.error} cached={!!(items.podcasts.length || items.episodes.length)} retry={() => void result.refetch()} busy={result.isFetching} />}
           {!!items.podcasts.length && (
             <ul className="local-records">
               {items.podcasts.map((show) => (
@@ -86,10 +79,10 @@ export function LocalCatalogResults({
           {!!items.episodes.length && (
             <CatalogEpisodeList items={items.episodes} />
           )}
-          {!items.podcasts.length && !items.episodes.length && (
-            <p className="empty">
-              {library ? "Your local catalog is empty." : "No cached matches."}
-            </p>
+          {!result.isError && !items.podcasts.length && !items.episodes.length && (
+            <EmptyState variant="compact" icon={library ? <Podcast /> : <Search />}
+              title={library ? "Your local catalog is empty" : "No cached matches"}
+              description={library ? "Open a podcast to load its available episodes." : "Try a different title or search the directory."} />
           )}
           {library && items.podcasts.length === 60 && (
             <p className="caption">
@@ -133,62 +126,28 @@ export function LocalPodcastPage() {
     (page) => page.episodes[0]?.podcastArtworkId,
   )?.episodes[0].podcastArtworkId;
   const artId =
-    archiveArt ??
     data?.podcast.artworkId ??
+    archiveArt ??
     feed.data?.page.podcasts[0]?.artworkId;
   const media = useMediaOrigin(!!artId);
+  const first = archive.data?.pages[0]?.episodes[0] ?? data?.episodes[0];
+  const playbackMedia = useMediaOrigin(!!first?.audioId);
   if (!isTauri()) return <DesktopOnly />;
-  if (isPending) return <EpisodeSkeleton />;
-  if (error)
-    return <CatalogStatus error={error} retry={() => void refetch()} />;
-  return (
-    <>
-      <Link to="/library" className="detail-back">
-        <ArrowLeft />
-        Library
-      </Link>
-      {data ? (
-        <>
-          <header className="catalog-detail">
-            <Artwork
-              src={mediaUrl(media.data, artId)}
-              className="detail-cover-art"
-            />
-            <div>
-              <h1>{data.podcast.title}</h1>
-              <p className="caption">
-                {[
-                  data.podcast.creator,
-                  data.podcast.category,
-                  data.podcast.language,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <SubscribeButton
-                show={{
-                  ...data.podcast,
-                  localId: id,
-                  artworkId: artId ?? null,
-                }}
-              />
-            </div>
-          </header>
-          {data.podcast.description && (
-            <p className="catalog-description">{data.podcast.description}</p>
-          )}
-          <EpisodeArchive
-            key={id}
-            query={archive}
-            initial={data.episodes}
-            artwork={artId}
-          />
-        </>
-      ) : (
-        <h1>Podcast not found</h1>
-      )}
-    </>
-  );
+  if (isPending) return <PodcastDetailsSkeleton />;
+  if (!data) return <div className="onde-podcast-details"><PodcastBack />{error ? <CatalogStatus error={error} retry={() => void refetch()} /> : <ErrorState variant="page" title="Podcast not found" description="This podcast is not available in the catalog." destination={{ label: "Browse Discover", to: "/discover" }} />}</div>;
+  return <div className="onde-podcast-details" key={id}>
+    <PodcastBack />
+    {error && <ErrorState title="Couldn’t refresh podcast details" error={error} cached retry={() => void refetch()} />}
+    {/* Sibling keys must remain distinct, including when the error slot is empty. */}
+    <PodcastOverview key={`overview:${id}`}
+      title={data.podcast.title} creator={data.podcast.creator} category={data.podcast.category}
+      language={data.podcast.language} description={data.podcast.description}
+      art={mediaUrl(media.data, artId)}
+      latest={first ? catalogTrack(first, playbackMedia.data, artId) : undefined}
+      subscription={<SubscribeButton show={{ ...data.podcast, localId: id, artworkId: artId ?? null }} />}
+    />
+    <EpisodeArchive key={`archive:${id}`} query={archive} initial={data.episodes} artwork={artId} />
+  </div>;
 }
 
 export function LocalEpisodePage() {
@@ -204,41 +163,16 @@ export function LocalEpisodePage() {
       (!data?.audioId || (!data.artworkId && !data.podcastArtworkId)),
   );
   if (!isTauri()) return <DesktopOnly />;
-  if (isPending || error)
-    return <CatalogStatus error={error} retry={() => void refetch()} />;
-  if (!data)
-    return (
-      <section>
-        <Link to="/library" className="detail-back">
-          <ArrowLeft />
-          Library
-        </Link>
-        <h1>Episode not found</h1>
-      </section>
-    );
+  if (isPending) return <EpisodeDetailsSkeleton />;
+  if (!data) return <div className="onde-episode-details"><EpisodeBack />{error ? <CatalogStatus error={error} retry={() => void refetch()} /> : <ErrorState variant="page" title="Episode not found" description="This episode is not available in the catalog." destination={{ label: "Browse Discover", to: "/discover" }} />}</div>;
   const extra = remote.data?.page.episodes[0];
-  return (
-    <section>
-      <Link to={"/podcasts/local/" + data.podcastId} className="detail-back">
-        <ArrowLeft />
-        {data.podcastTitle}
-      </Link>
-      <CatalogEpisodeHeader
-        item={
-          extra
-            ? {
-                ...data,
-                audioId: extra.audioId ?? data.audioId,
-                artworkId: extra.artworkId ?? data.artworkId,
-                podcastArtworkId:
-                  extra.podcastArtworkId ?? data.podcastArtworkId,
-              }
-            : data
-        }
-      />
-      {data.description && (
-        <p className="catalog-description">{data.description}</p>
-      )}
-    </section>
-  );
+  return <>{error && <ErrorState title="Couldn’t refresh episode details" error={error} cached retry={() => void refetch()} />}<CatalogEpisodeDetails parentPath={"/podcasts/local/" + encodeURIComponent(data.podcastId)}
+    resolvingAudio={!!directoryId && !data.audioId && remote.isPending}
+    resolveError={!!directoryId && !data.audioId && (remote.isError || !!remote.data?.warning)}
+    retryResolve={() => void remote.refetch()} item={extra ? {
+    ...data,
+    audioId: extra.audioId ?? data.audioId,
+    artworkId: extra.artworkId ?? data.artworkId,
+    podcastArtworkId: extra.podcastArtworkId ?? data.podcastArtworkId,
+  } : data} /></>;
 }

@@ -1,0 +1,77 @@
+/* Onde episode detail — all visual changes are scoped to this route. */
+.onde-episode-details {
+  container: onde-episode / inline-size;
+  min-width: 0;
+  --ed-surface: color-mix(in srgb, var(--card) 70%, var(--background));
+  --ed-border: color-mix(in srgb, var(--border) 68%, transparent);
+}
+.onde-episode-details .ed-back {
+  display: inline-flex; align-items: center; gap: 7px; color: var(--muted-foreground);
+  min-height: 34px; padding: 5px 8px; margin: 0 0 10px -8px; border-radius: 8px;
+  font-size: .86rem; line-height: 1.5;
+}
+.ed-back:hover { background: var(--surface-hover); color: var(--foreground); }
+.ed-back svg, .ed-parent svg { width: 15px; height: 15px; flex: none; }
+.ed-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid;
+  grid-template-columns: minmax(0, clamp(112px, 23cqi, 210px)) minmax(0,1fr);
+  align-items: start; gap: clamp(14px, 3cqi, 30px); padding: clamp(14px, 2.7cqi, 28px);
+  border: 1px solid var(--ed-border); border-radius: 18px; background: var(--ed-surface);
+}
+.ed-atmosphere { position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden; }
+.ed-atmosphere .media-cover { width: 100%; height: 100%; border-radius: 0; opacity: .20; filter: blur(48px) saturate(115%); transform: scale(1.15); }
+.ed-atmosphere .media-cover > svg { display: none; }
+.ed-atmosphere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--background) 78%, transparent) 80%); }
+.ed-hero > .ed-cover { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: 0 8px 24px color-mix(in srgb, var(--shell-shadow) 16%, transparent); }
+.ed-copy, .ed-heading { min-width: 0; max-width: 100%; display: grid; gap: 7px; justify-items: start; }
+.ed-copy { align-self: center; gap: 14px; }
+.ed-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 650; line-height: 1.5; }
+.ed-eyebrow svg { width: 14px; height: 14px; }
+.onde-episode-details .ed-heading h1 { font-size: clamp(22px, 3.8cqi, 38px); line-height: 1.4; letter-spacing: -.035em; font-weight: 720; overflow-wrap: anywhere; min-width: 0; max-width: 100%; text-align: left; margin: 0; }
+.ed-parent { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; color: var(--foreground); font-weight: 600; font-size: .92rem; line-height: 1.55; text-decoration: none; }
+.ed-parent span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.ed-parent:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ed-parent svg { color: var(--muted-foreground); }
+.ed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted-foreground); font-size: .79rem; line-height: 1.55; }
+.ed-meta > span { display: inline-flex; gap: 5px; align-items: center; }
+.ed-meta > span + span::before { content: "·"; margin-inline-end: 4px; }
+.ed-meta svg { width: 14px; height: 14px; }
+.ed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; max-width: 100%; min-width: 0; }
+.ed-actions :is(.ed-play,.ed-secondary,.button.detail-action) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; height: auto; padding: 7px 14px; border-radius: 999px; font: 650 .85rem/1.5 var(--interface-font); margin: 0; max-width: 100%; }
+.ed-actions .ed-play { color: var(--primary-foreground); background: var(--primary-solid); border: 1px solid transparent; }
+.ed-actions .ed-play:hover:not(:disabled) { opacity: .88; }
+.ed-actions :is(.ed-secondary,.button.detail-action) { color: var(--foreground); background: color-mix(in srgb, var(--background) 60%, transparent); border: 1px solid var(--ed-border); }
+.ed-actions :is(.ed-secondary,.button.detail-action):hover:not(:disabled) { background: var(--surface-hover); }
+.ed-actions .button.detail-action[aria-pressed="true"] svg { color: var(--accent-text); }
+.ed-actions button:disabled { opacity: .48; cursor: default; }
+.ed-actions svg { width: 16px; height: 16px; flex: none; }
+.ed-play svg:not(.ed-spinner) { fill: currentColor; }
+.ed-progress { width: min(100%, 400px); min-width: 0; display: grid; gap: 6px; }
+.ed-progress > div { display: flex; justify-content: space-between; gap: 5px 12px; flex-wrap: wrap; font-size: .76rem; line-height: 1.55; color: var(--muted-foreground); }
+.ed-progress progress { display: block; appearance: none; width: 100%; height: 4px; border: 0; border-radius: 99px; overflow: hidden; background: var(--progress-track); }
+.ed-progress progress::-webkit-progress-bar { background: var(--progress-track); }
+.ed-progress progress::-webkit-progress-value { background: var(--primary); border-radius: 99px; }
+.ed-progress progress::-moz-progress-bar { background: var(--primary); }
+.ed-status { font-size: .8rem; color: var(--muted-foreground); line-height: 1.55; overflow-wrap: anywhere; }
+.ed-status button { color: var(--foreground); text-decoration: underline; }
+.ed-notes { margin-top: clamp(20px, 3cqi, 32px); padding: 0 2px 12px; min-width: 0; }
+.onde-episode-details .ed-notes h2 { font-size: 1.2rem; line-height: 1.5; margin: 0 0 12px; letter-spacing: -.02em; }
+.ed-notes-body { display: grid; gap: 12px; max-width: 82ch; min-width: 0; }
+.ed-notes-body p,.ed-empty { color: var(--muted-foreground); font-size: .93rem; line-height: 1.75; overflow-wrap: anywhere; text-align: left; }
+.onde-episode-details :is(button,a):focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
+.ed-spinner { animation: ed-spin 900ms linear infinite; }
+@keyframes ed-spin { to { transform: rotate(360deg); } }
+@container onde-episode (max-width: 510px) {
+  .ed-hero { grid-template-columns: minmax(0, 100px) minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .ed-hero .ed-copy { display: contents; }
+  .ed-heading { grid-column: 2; align-self: center; }
+  .ed-copy > :is(.ed-actions,.ed-progress,.ed-status) { grid-column: 1 / -1; }
+  .onde-episode-details .ed-heading h1 { font-size: clamp(18px, 4.8cqi, 25px); }
+  .ed-actions :is(.ed-play,.ed-secondary,.button.detail-action) { padding-inline: 11px; }
+}
+@container onde-episode (max-width: 310px) {
+  .ed-hero { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .ed-hero > .ed-cover { width: 92px; }
+  .ed-heading { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .ed-spinner { animation: none; } }

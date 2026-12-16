@@ -83,9 +83,7 @@
 .notification-row > .button { width: 26px; height: 28px; }
 .notification-row > .button svg { width: 14px; height: 14px; }
 .notification-row > .button .notice-dot { width: 7px; height: 7px; }
-.notification-empty { display: grid; justify-items: center; text-align: center; gap: 7px; padding: 26px 16px; }
-.notification-empty > svg { width: 25px; height: 25px; color: var(--muted-foreground); }
-.notification-empty p, .popover-status { color: var(--muted-foreground); font-size: 12px; }
+.popover-status { color: var(--muted-foreground); font-size: 12px; }
 .popover-status { padding: 10px 12px; }
 .settings-content { padding: 0 10px 8px; }
 .settings-theme-group { min-width: 0; margin: 0; padding: 0; border: 0; }

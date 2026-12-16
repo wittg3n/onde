@@ -1,0 +1,154 @@
+/* Onde loading system. One motion policy, one palette; geometry follows real components. */
+:root {
+  --skeleton-base: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --skeleton-shine: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --skeleton-duration: 2.2s;
+  --skeleton-radius: 5px;
+  --skeleton-stagger: 120ms;
+}
+.dark {
+  --skeleton-base: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --skeleton-shine: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.onde-skeleton-group { min-width: 0; pointer-events: none; user-select: none; }
+.onde-skeleton-shelf { overflow: hidden; }
+:where(.onde-skeleton) {
+  position: relative;
+  display: block;
+  min-width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--skeleton-radius);
+  pointer-events: none;
+  user-select: none;
+}
+/* Override real artwork backgrounds without changing their size, radius or layout. */
+.onde-skeleton,
+.directory-shows .onde-podcast-tile .onde-podcast-artwork.onde-skeleton,
+.onde-resume-card .onde-resume-art.onde-skeleton,
+.onde-resume-card .onde-resume-control.onde-skeleton,
+.featured-cover.onde-skeleton,
+.notification-link .media-cover.onde-skeleton,
+.player .player-empty-art.onde-skeleton {
+  background: var(--skeleton-base);
+}
+[data-skeleton-item]:nth-child(3n + 2) { --skeleton-phase: calc(-1 * var(--skeleton-stagger)); }
+[data-skeleton-item]:nth-child(3n) { --skeleton-phase: calc(-2 * var(--skeleton-stagger)); }
+@media (prefers-reduced-motion: no-preference) {
+  .onde-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 10%, var(--skeleton-shine) 50%, transparent 90%);
+    transform: translate3d(-105%, 0, 0);
+    animation: onde-skeleton-shimmer var(--skeleton-duration) ease-in-out infinite;
+    animation-delay: var(--skeleton-phase, 0ms);
+    pointer-events: none;
+  }
+}
+@keyframes onde-skeleton-shimmer {
+  0%, 12% { transform: translate3d(-105%, 0, 0); }
+  74%, 100% { transform: translate3d(105%, 0, 0); }
+}
+/* The same PodcastCard template in a grid or a horizontal shelf. */
+.sk-podcast-card { overflow: hidden; }
+.sk-card-title { display: grid; grid-template-rows: repeat(2, 1.5em); align-items: center; min-width: 0; }
+.sk-card-title > span { width: 88%; height: .76em; }
+.sk-card-title > span + span { width: 60%; }
+.sk-podcast-card:nth-child(3n + 2) .sk-card-title > span:first-child { width: 76%; }
+.sk-podcast-card:nth-child(3n + 2) .sk-card-title > span + span { width: 45%; }
+.sk-podcast-card:nth-child(3n) .sk-card-title > span + span { width: 73%; }
+.sk-card-meta { display: grid; grid-template-columns: minmax(0, 1fr) var(--podcast-action-size); gap: 6px; align-items: center; }
+.sk-card-meta > span { width: 78%; height: .63em; }
+.directory-shows .sk-card-subscribe { position: absolute; inset: auto var(--podcast-card-inset) var(--podcast-card-inset) auto; width: var(--podcast-action-size); height: var(--podcast-action-size); border-radius: 50%; }
+.sk-count { width: 78px; height: 10px; flex: none; }
+.sk-count-short { width: 42px; }
+/* Featured carousel — shares the actual viewport and responsive cover frame. */
+.home-sections .home-featured-skeleton .featured-copy { gap: 5px; }
+.home-featured-skeleton .home-featured-eyebrow { width: min(110px, 85%); height: 10px; margin-block: 3px; }
+.home-featured-skeleton .home-featured-title { width: min(88%, 480px); height: clamp(24px, 3.15vw, 35px); margin-block: 3px; }
+.home-featured-description { display: grid; gap: 7px; width: min(100%, 48ch); padding-block: 3px; }
+.home-featured-description > span { width: 94%; height: 10px; }
+.home-featured-description > span + span { width: 68%; }
+.home-featured-skeleton .home-featured-creator { width: min(40%, 125px); height: 9px; margin-block: 3px; }
+.home-sections .home-featured-skeleton .home-featured-button { width: min(132px, 100%); height: 30px; border-radius: 999px; margin-top: 3px; }
+.home-sections .home-featured-skeleton .home-featured-cover-frame { justify-self: end; box-shadow: none; backdrop-filter: none; }
+.home-sections .home-featured-skeleton .featured-cover.onde-skeleton { border-radius: 9px; }
+.home-featured-pagination { display: flex; align-items: center; gap: 10px; padding-inline: 5px; }
+.home-sections .home-featured-skeleton .home-featured-pagination > span { width: 6px; height: 6px; border-radius: 99px; }
+.home-sections .home-featured-skeleton .home-featured-pagination > span:first-child { width: 36px; }
+@container (max-width: 460px) {
+  .home-featured-skeleton .home-featured-description > span + span { display: none; }
+  .home-featured-skeleton .home-featured-title { height: 20px; }
+  .home-sections .home-featured-skeleton .home-featured-button { height: 26px; }
+}
+/* Resume: use the existing responsive resume grid, controls and artwork. */
+.home-sections .home-skeleton-continue .onde-resume-action { cursor: default; }
+.home-sections .home-skeleton-continue .onde-resume-art.onde-skeleton { border-radius: 10px; }
+.home-skeleton-resume-title { display: grid; gap: 5px; }
+.home-skeleton-resume-title > span { height: .77em; width: 86%; }
+.home-skeleton-resume-title > span + span { width: 61%; }
+.home-skeleton-continue .home-skeleton-resume-show { height: .65em; width: 50%; margin-block: 3px; }
+.home-sections .home-skeleton-continue .home-skeleton-resume-progress { width: 100%; height: 4px; border-radius: 99px; }
+.home-skeleton-continue .onde-resume-meta > span { width: 36%; height: .57em; }
+.home-skeleton-continue .onde-resume-meta > span + span { width: 15%; }
+.home-sections .home-skeleton-continue .home-skeleton-resume-control { width: 100%; aspect-ratio: 1; border-radius: 50%; }
+
+/* Episode rows — inherit the row's artwork and control size variables. */
+.er-skeleton .er-copy > span:not(.onde-skeleton) { display: flex; align-items: center; }
+.er-skeleton .er-copy .er-title { min-height: calc(.94rem * 1.55 + 1px); }
+.er-skeleton .er-copy .er-show { min-height: calc(.81rem * 1.55 + 1px); }
+.er-skeleton .er-copy .er-meta { min-height: calc(.72rem * 1.55 + 1px); }
+.er-sk-title { width: min(86%, 340px); height: .78em; }
+.er-sk-show { width: min(62%, 230px); height: .68em; }
+.er-sk-meta { width: min(42%, 110px); height: .64em; }
+.er-skeleton:nth-child(even) .er-sk-title { width: min(70%, 280px); }
+
+/* Detail hero and notes. */
+.pd-sk-small { width: 80px; max-width: 100%; height: 11px; }
+.pd-sk-title { width: min(100%, 360px); height: 24px; }
+.pd-sk-medium { width: min(70%, 230px); height: 12px; }
+.pd-sk-button { width: min(100%, 108px); height: 38px; border-radius: 999px; }
+.ed-skeleton .ed-heading { width: 100%; gap: 10px; }
+.ed-sk-small { width: min(100%, 84px); height: 11px; }
+.ed-sk-title { width: min(100%, 440px); height: 23px; }
+.ed-sk-title.ed-sk-short { width: min(70%, 310px); }
+.ed-sk-medium { width: min(70%, 190px); height: 14px; }
+.ed-sk-button { width: 108px; height: 38px; border-radius: 999px; max-width: 100%; }
+.ed-notes.ed-skeleton { display: grid; gap: 12px; }
+.ed-sk-line { width: min(100%, 720px); height: 13px; }
+.ed-sk-line.ed-sk-short { width: min(66%, 450px); }
+
+.pd-skeleton .pd-heading, .pd-skeleton .pd-about { width: 100%; }
+.pd-skeleton .pd-copy { gap: 8px; }
+.sk-detail-heading { gap: 6px; }
+.sk-detail-notes { display: grid; gap: 7px; }
+.sk-detail-notes > span { width: min(96%, 460px); height: 11px; }
+.sk-detail-notes > span + span { width: min(66%, 310px); }
+.pd-skeleton .pd-actions > span, .ed-skeleton .ed-actions > span { max-width: 100%; }
+.ed-sk-icon { width: 38px; height: 38px; border-radius: 50%; }
+@container onde-podcast (max-width: 510px) {
+  .pd-hero.pd-skeleton .pd-copy { display: contents; }
+  .pd-skeleton .pd-heading { grid-column: 2; align-self: center; }
+}
+@container onde-podcast (max-width: 310px) {
+  .pd-skeleton .pd-heading { grid-column: 1; }
+}
+/* Notifications: same row, cover, metadata and two actions as the inbox. */
+.notification-link .sk-notice-cover { width: 40px; height: 40px; flex: 0 0 40px; }
+.sk-notice-copy { gap: 5px; }
+.sk-notice-copy > span { width: 68%; height: 8px; }
+.sk-notice-copy > span:nth-child(2) { width: 95%; height: 10px; }
+.sk-notice-copy > span:nth-child(3) { width: 42%; }
+.sk-notice-action { width: 26px; height: 28px; flex: none; border-radius: 8px; }
+/* While the route module or local library is loading. */
+.onde-route-skeleton { min-width: 0; display: grid; gap: 16px; }
+.sk-route-heading { display: grid; gap: 12px; }
+.sk-route-subtitle { width: min(75%, 320px); height: 12px; }
+.sk-route-toolbar { width: min(100%, 340px); height: 36px; border-radius: 9px; }
+.sk-route-hero { display: grid; grid-template-columns: minmax(0, min(32%, 180px)) minmax(0, 1fr); align-items: center; padding: 14px; gap: 14px; border: 1px solid var(--border); background: var(--card); border-radius: 18px; }
+.sk-route-art { width: 100%; aspect-ratio: 1; border-radius: 12px; }
+.sk-route-copy { display: grid; gap: 12px; min-width: 0; }
+.sk-route-copy > span { width: 88%; height: 13px; }
+.sk-route-copy > span:nth-child(2) { width: 68%; }
+.sk-route-copy > span:nth-child(3) { width: 46%; }

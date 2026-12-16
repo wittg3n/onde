@@ -1,0 +1,87 @@
+/* Onde podcast detail — scoped to this route, shared palette and controls. */
+.onde-podcast-details {
+  container: onde-podcast / inline-size;
+  min-width: 0;
+  --pd-surface: color-mix(in srgb, var(--card) 70%, var(--background));
+  --pd-border: color-mix(in srgb, var(--border) 68%, transparent);
+}
+.onde-podcast-details .pd-back { display: inline-flex; align-items: center; gap: 7px; color: var(--muted-foreground); min-height: 34px; padding: 5px 8px; margin: 0 0 10px -8px; border-radius: 8px; font-size: .86rem; line-height: 1.5; }
+.onde-podcast-details .pd-back:hover { background: var(--surface-hover); color: var(--foreground); }
+.pd-back svg, .pd-more svg { width: 15px; height: 15px; }
+.pd-hero { position: relative; isolation: isolate; contain: paint; overflow: hidden; display: grid; grid-template-columns: minmax(0, clamp(112px, 23cqi, 210px)) minmax(0, 1fr); align-items: start; gap: clamp(14px, 3cqi, 30px); padding: clamp(14px, 2.7cqi, 28px); border: 1px solid var(--pd-border); border-radius: 18px; background: var(--pd-surface); }
+.pd-atmosphere { position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden; }
+.pd-atmosphere .media-cover { width: 100%; height: 100%; border-radius: 0; opacity: .20; filter: blur(48px) saturate(115%); }
+.pd-atmosphere .media-cover > svg { display: none; }
+.pd-atmosphere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--background) 78%, transparent) 80%); }
+.pd-hero > .pd-cover { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: 0 8px 24px color-mix(in srgb, var(--shell-shadow) 16%, transparent); }
+.pd-copy { min-width: 0; align-self: center; display: grid; justify-items: start; gap: 5px; }
+.pd-heading { display: grid; gap: 5px; min-width: 0; justify-items: start; max-width: 100%; }
+.pd-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 650; line-height: 1.5; }
+.pd-eyebrow svg { width: 14px; height: 14px; }
+.onde-podcast-details .pd-copy h1 { font-size: clamp(22px, 4.1cqi, 40px); line-height: 1.35; letter-spacing: -.035em; font-weight: 720; overflow-wrap: anywhere; min-width: 0; max-width: 100%; text-align: left; }
+.pd-creator { color: var(--foreground); font-size: .94rem; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; text-align: left; }
+.pd-meta { color: var(--muted-foreground); font-size: .80rem; line-height: 1.55; overflow-wrap: anywhere; text-align: left; }
+.pd-about { max-width: 82ch; min-width: 0; margin-top: 5px; }
+.pd-about p { font-size: .86rem; color: var(--muted-foreground); line-height: 1.6; overflow-wrap: anywhere; text-align: left; }
+.pd-more { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; font-size: .8rem; font-weight: 650; color: var(--foreground); line-height: 1.5; }
+.pd-more:hover { text-decoration: underline; }
+.pd-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; max-width: 100%; }
+.pd-actions .pd-main-play, .pd-actions .button.detail-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 15px; border-radius: 999px; font: 650 .85rem/1.5 var(--interface-font); margin: 0; }
+.pd-actions .pd-main-play { color: var(--primary-foreground); background: var(--primary-solid); border: 1px solid transparent; }
+.pd-actions .pd-main-play:hover { opacity: .88; }
+.pd-actions .button.detail-action { color: var(--foreground); background: color-mix(in srgb, var(--background) 60%, transparent); border: 1px solid var(--pd-border); }
+.pd-actions .button.detail-action:hover { background: var(--surface-hover); }
+.pd-actions .button.detail-action[aria-pressed="true"] svg { color: var(--accent-text); }
+.pd-actions svg { width: 16px; height: 16px; }
+.pd-archive { margin-top: clamp(18px, 3cqi, 28px); min-width: 0; }
+.pd-episode-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--pd-border); }
+.pd-episode-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 9px; min-width: 0; }
+.onde-podcast-details .pd-episode-heading h2 { font-size: 1.25rem; line-height: 1.5; }
+.pd-episode-heading > span, .pd-search-note { color: var(--muted-foreground); font-size: .77rem; line-height: 1.5; }
+.pd-search { display: flex; align-items: center; gap: 7px; width: min(270px, 50%); min-width: 0; min-height: 36px; border: 1px solid var(--pd-border); border-radius: 9px; padding: 0 10px; background: var(--nav-background); color: var(--muted-foreground); }
+.pd-search:focus-within { outline: 1px solid color-mix(in srgb, var(--muted-foreground) 50%, transparent); }
+.pd-search input { width: 100%; min-width: 0; padding: 7px 0; background: transparent; color: var(--foreground); font: inherit; font-size: .82rem; line-height: 1.5; outline: none; border: 0; }
+.pd-search input::-webkit-search-cancel-button { display: none; }
+.pd-search svg { width: 15px; height: 15px; flex: none; }
+.pd-search button { display: grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 50%; }
+.pd-search button:hover { background: var(--surface-hover); }
+.pd-search-note { margin-bottom: 10px; }
+/* Stable scroll geometry: real row heights, one list, no temporary page-sized loader. */
+.content:has(> .onde-podcast-details) { scrollbar-gutter: stable; }
+.pd-archive .archive-sentinel { overflow-anchor: none; }
+.pd-pagination-footer {
+  display: flex; align-items: center; min-height: 54px;
+  padding: 8px 0; overflow-anchor: none;
+}
+.pd-pagination-footer .pd-pagination-button {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 36px; margin: 0; font-size: .82rem; line-height: 1.5;
+}
+.pd-pagination-icon { display: grid; place-items: center; width: 15px; height: 15px; flex: none; }
+.pd-pagination-icon svg { width: 15px; height: 15px; }
+.pd-pagination-footer .caption { margin: 0; }
+.pd-main-play:disabled { opacity: .48; cursor: default; }
+.pd-main-play svg:not(.pd-spinner) { fill: currentColor; }
+.pd-spinner { animation: pd-spin 900ms linear infinite; }
+@keyframes pd-spin { to { transform: rotate(360deg); } }
+.pd-empty { padding: 22px 10px; color: var(--muted-foreground); text-align: center; line-height: 1.6; }
+.onde-podcast-details :is(button,a):focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
+@container onde-podcast (max-width: 510px) {
+  .pd-hero { grid-template-columns: minmax(0, 100px) minmax(0,1fr); gap: 12px; padding: 12px; }
+  .pd-hero:not(.pd-skeleton) .pd-copy { display: contents; }
+  .pd-hero:not(.pd-skeleton) .pd-heading { grid-column: 2; align-self: center; }
+  .pd-copy > :is(.pd-about,.pd-actions) { grid-column: 1 / -1; margin-top: 2px; }
+  .onde-podcast-details .pd-copy h1 { font-size: clamp(19px, 5cqi, 26px); }
+  .pd-episode-toolbar { gap: 8px; }
+}
+@container onde-podcast (max-width: 310px) {
+  .pd-hero { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .pd-hero > .pd-cover { width: 92px; }
+  .pd-hero:not(.pd-skeleton) .pd-heading { grid-column: 1; }
+  .pd-episode-toolbar { flex-wrap: wrap; }
+  .pd-search { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pd-spinner { animation: none; } }
+
+.pd-archive .pd-loading-rows { margin-top: 6px; }

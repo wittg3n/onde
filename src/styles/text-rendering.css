@@ -1,0 +1,74 @@
+/* Onde — safe text metrics. Load after the existing component styles. */
+:root {
+  --text-leading-heading: 1.4;
+  --text-leading-content: 1.5;
+}
+
+/* Headings and body copy: preserve font sizes, weights and colors. */
+body {
+  line-height: var(--text-leading-content);
+}
+h1, h2, h3, h4, h5, h6,
+.greeting-title,
+.podcast-card h3 {
+  line-height: var(--text-leading-heading);
+}
+
+/* Titles that are clamped or truncated need extra descent room.
+   Keep the existing horizontal truncation and line-clamp behavior. */
+.row-info strong,
+.show-tile .row-info strong,
+.podcast-title,
+.podcast-card .podcast-title,
+.episode-title,
+.continue-info strong,
+.continue-info .episode-title,
+.player-episode h2,
+.notice-copy strong,
+.notification-copy strong {
+  line-height: var(--text-leading-content);
+}
+
+.caption,
+.empty,
+.continue-info .caption,
+.show-tile .caption,
+.podcast-card .caption,
+.player-episode p,
+.notification-copy small,
+.notification-copy > span {
+  line-height: var(--text-leading-content);
+}
+
+/* Text-bearing controls only; leave icon buttons and brand geometry alone. */
+.button:not(.button-icon),
+.menu-item,
+.featured-cta {
+  line-height: var(--text-leading-heading);
+}
+
+/* Featured slide: prevent clipped glyphs and allow a long, clamped title
+   to fit above the pagination even in a compact window. Keep the old
+   responsive height as a minimum, not a hard limit. */
+.home-sections .featured-carousel:not(.featured-loading) {
+  height: auto;
+  min-height: var(--featured-height);
+}
+.home-sections .featured-carousel .featured-viewport,
+.home-sections .featured-carousel .featured-slide {
+  position: relative;
+  inset: auto;
+}
+.home-sections .featured-carousel .featured-slide {
+  min-height: calc(var(--featured-height) - 2px);
+}
+.home-sections .featured-copy h2 {
+  line-height: var(--text-leading-heading);
+}
+.featured-description,
+.featured-creator {
+  line-height: var(--text-leading-content);
+}
+.featured-copy > * {
+  flex-shrink: 0;
+}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { usePlayer } from "../stores/player";
 import { subscriptionEpisodesKey } from "./home-feed";
 import type { LocalEpisode } from "./local-catalog";
+import { mapInBatches, RELEASE_SYNC_CONCURRENCY } from "./startup";
 
 interface Notice { episode: LocalEpisode; unread: boolean }
 const inboxKey = ["release-inbox"] as const;
@@ -17,21 +18,19 @@ export function useInbox() {
 }
 
 async function check(client: QueryClient, ids: string[], force: boolean) {
-  const results = await Promise.allSettled(ids.map(async id => {
-    const added = await invoke<number>("refresh_subscription", { id, force });
-    if (added > 0) {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: inboxKey }),
-        client.invalidateQueries({ queryKey: ["local-catalog", "get_local_podcast", id] }),
-        client.invalidateQueries({ queryKey: ["episode-archive", id] }),
-      ]);
-    }
+  const results = await mapInBatches(ids, RELEASE_SYNC_CONCURRENCY, async id => ({
+    id, added: await invoke<number>("refresh_subscription", { id, force }),
   }));
-  // A first RSS refresh can cache existing episodes without creating notices.
-  // Refresh Home even when the native command reports zero new notifications.
-  if (results.some(r => r.status === "fulfilled")) {
-    await client.invalidateQueries({ queryKey: subscriptionEpisodesKey });
-  }
+  const updated = results.flatMap(result => result.status === "fulfilled" && result.value.added > 0 ? [result.value.id] : []);
+  // One invalidation per affected query, not one inbox refetch per publisher.
+  await Promise.all([
+    ...(updated.length ? [client.invalidateQueries({ queryKey: inboxKey })] : []),
+    ...updated.flatMap(id => [
+      client.invalidateQueries({ queryKey: ["local-catalog", "get_local_podcast", id] }),
+      client.invalidateQueries({ queryKey: ["episode-archive", id] }),
+    ]),
+    ...(results.some(r => r.status === "fulfilled") ? [client.invalidateQueries({ queryKey: subscriptionEpisodesKey })] : []),
+  ]);
   return results.filter(r => r.status === "rejected").length;
 }
 
@@ -42,7 +41,7 @@ export function useReleaseChecks(monitor = false) {
   const result = useQuery({
     queryKey, queryFn: () => check(client, ids, false), enabled: monitor && isTauri() && ids.length > 0,
     staleTime: 60_000, refetchInterval: monitor ? interval : false, refetchIntervalInBackground: true,
-    networkMode: "always", refetchOnWindowFocus: true, retry: false,
+    networkMode: "always", refetchOnWindowFocus: false, retry: false,
   });
   return { checking: result.isFetching, failed: result.data ?? 0,
     refresh: () => client.fetchQuery({ queryKey, queryFn: () => check(client, ids, true), staleTime: 0, networkMode: "always" }) };

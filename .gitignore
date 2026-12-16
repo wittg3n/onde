@@ -95,3 +95,8 @@ $RECYCLE.BIN/
 # Keep tracked: package-lock.json, src-tauri/Cargo.lock,
 # src-tauri/icons/, src-tauri/capabilities/, migrations,
 # src/assets/, source code and shared project configuration.
+
+# Runtime credential vault and legacy local configuration
+credentials*.dpapi
+.credentials-*.dpapi.tmp
+podcast-index.json

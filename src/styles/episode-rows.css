@@ -1,0 +1,134 @@
+/* Onde — shared episode list, compact queue rows and matching loading states. */
+.er-list {
+  container: episode-list / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.er-row {
+  --er-art-size: 56px;
+  --er-action-size: 34px;
+  --er-gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 80px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 76%, transparent);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.er-row:not(.er-skeleton):hover { background: var(--surface-hover); }
+.er-row[data-playing="true"] {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
+}
+.er-main {
+  display: flex;
+  align-items: center;
+  gap: var(--er-gap);
+  width: 100%;
+  min-width: 0;
+  color: var(--foreground);
+  text-align: left;
+  text-decoration: none;
+  border-radius: 9px;
+}
+.er-main .er-artwork {
+  display: grid;
+  flex: 0 0 var(--er-art-size);
+  width: var(--er-art-size);
+  height: var(--er-art-size);
+  aspect-ratio: 1;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.er-copy { display: grid; flex: 1; min-width: 0; gap: 1px; align-content: center; }
+.er-title, .er-show, .er-meta {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  line-height: 1.55;
+  padding-block: 0 1px;
+}
+.er-title { font-weight: 650; font-size: .94rem; }
+.er-show { color: var(--muted-foreground); font-size: .81rem; }
+.er-meta { color: var(--muted-foreground); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.er-main:is(:hover, :focus-visible) .er-title { text-decoration: underline; text-underline-offset: 3px; }
+.er-progress { display: flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: .70rem; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.er-progress progress { display: block; width: min(140px, 100%); min-width: 0; height: 3px; margin: 0; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--progress-track); }
+.er-progress progress::-webkit-progress-bar { background: var(--progress-track); }
+.er-progress progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+.er-progress progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
+.er-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.er-actions > :is(.button, .er-sk-control) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--er-action-size);
+  height: var(--er-action-size);
+  border-radius: 50%;
+  padding: 0;
+}
+.er-actions .button > svg { width: 16px; height: 16px; }
+.er-actions .button[aria-pressed="true"] { color: var(--accent-text); }
+.er-actions .button.er-play { background: var(--control); color: var(--control-foreground); }
+.er-actions .button.er-play:hover:not(:disabled) { background: var(--control); opacity: .84; }
+.er-row[data-playing="true"] .er-actions .button.er-play { background: var(--primary-solid); color: var(--primary-foreground); }
+.er-play svg:not(.er-spinner) { fill: currentColor; }
+.er-row :is(button, a):focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
+.er-spinner { animation: er-spin 900ms linear infinite; }
+@keyframes er-spin { to { transform: rotate(360deg); } }
+
+/* The queue keeps its existing panel and timeline. Only its episode rows differ in density. */
+.er-row[data-variant="compact"] {
+  --er-art-size: 42px;
+  --er-action-size: 29px;
+  --er-gap: 8px;
+  padding: 7px;
+  gap: 4px;
+  min-height: 68px;
+  border-radius: 11px;
+}
+.er-row[data-variant="compact"] .er-title { font-size: .82rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.er-row[data-variant="compact"] .er-show { font-size: .72rem; }
+.er-row[data-variant="compact"] .er-meta { font-size: .66rem; }
+.er-row[data-variant="compact"] .er-actions { gap: 2px; }
+.er-row[data-variant="compact"] .er-actions svg { width: 14px; height: 14px; }
+.queue > .er-list + .timeline { margin-top: 8px; }
+.queue > .er-list + .er-loading { margin-top: 6px; }
+
+/* Loading is the same row template, with noninteractive elements in the controls. */
+.er-loading { min-width: 0; pointer-events: none; user-select: none; }
+/* Adapt to the actual content width, not just the window width (queue open or closed). */
+@container episode-list (max-width: 500px) {
+  .er-row:not([data-variant="compact"]) { --er-art-size: 48px; --er-action-size: 31px; --er-gap: 8px; padding: 8px; gap: 6px; min-height: 72px; }
+  .er-actions { gap: 2px; }
+}
+@container episode-list (max-width: 350px) {
+  .er-row:not([data-variant="compact"]) { --er-art-size: 42px; --er-gap: 7px; }
+  /* Like remains available in the More menu, rather than crowding the title. */
+  .er-actions > .like-action { display: none; }
+}
+@container episode-list (max-width: 245px) {
+  .er-row { --er-art-size: 36px; --er-action-size: 28px; gap: 4px; padding: 6px; }
+  .er-row[data-variant="compact"] { --er-art-size: 36px; --er-action-size: 27px; --er-gap: 6px; }
+  .er-title { font-size: .84rem; }
+  .er-row[data-variant="compact"] { grid-template-columns: minmax(0, 1fr); }
+  .er-row[data-variant="compact"] .er-actions { justify-self: end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .er-row { transition: none; }
+  .er-spinner { animation: none; }
+}

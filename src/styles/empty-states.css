@@ -1,0 +1,134 @@
+/* Onde empty-state system. Deliberately neutral: absence is not an alert. */
+.onde-empty-state {
+  --oes-icon-size: 56px;
+  --oes-icon-radius: 17px;
+  --oes-title-size: 1.12rem;
+  --oes-copy-size: .86rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: clamp(196px, 30vh, 300px);
+  padding: clamp(18px, 3.5vh, 34px) 12px;
+  text-align: center;
+  color: var(--foreground);
+  box-sizing: border-box;
+}
+.onde-empty-state .oes-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--oes-icon-size);
+  height: var(--oes-icon-size);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: var(--oes-icon-radius);
+  background: linear-gradient(145deg, var(--secondary), var(--card));
+  color: var(--muted-foreground);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.onde-empty-state .oes-icon svg {
+  width: 48%;
+  height: 48%;
+  stroke-width: 1.6;
+}
+.onde-empty-state .oes-copy {
+  display: grid;
+  justify-items: inherit;
+  gap: 4px;
+  min-width: 0;
+  max-width: min(100%, 42ch);
+}
+.onde-empty-state .oes-title {
+  margin: 0;
+  font-size: var(--oes-title-size);
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -.025em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.onde-empty-state .oes-description {
+  margin: 0;
+  font-size: var(--oes-copy-size);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.onde-empty-state .oes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 2px;
+}
+.onde-empty-state .oes-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--control-foreground);
+  text-align: center;
+  font: 600 .82rem/1.5 var(--interface-font);
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--transition-fast) ease, opacity var(--transition-fast) ease;
+}
+.onde-empty-state .oes-action svg { width: 14px; height: 14px; flex: none; }
+.onde-empty-state .oes-action:hover { opacity: .84; }
+.onde-empty-state .oes-action--secondary {
+  background: transparent;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+.onde-empty-state .oes-action--secondary:hover { background: var(--surface-hover); color: var(--foreground); opacity: 1; }
+.onde-empty-state .oes-action:focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: 3px; }
+
+/* Compact panels keep their existing glass surface; no nested opaque card. */
+.onde-empty-state--compact {
+  --oes-icon-size: 42px;
+  --oes-icon-radius: 13px;
+  --oes-title-size: .94rem;
+  --oes-copy-size: .8rem;
+  min-height: 0;
+  gap: 9px;
+  padding: 18px 10px;
+}
+.onde-empty-state--compact .oes-action { min-height: 32px; padding: 5px 10px; }
+
+/* Inline messages for local subsections and filter menus. No dead vertical space. */
+.onde-empty-state--inline {
+  --oes-icon-size: 30px;
+  --oes-icon-radius: 9px;
+  --oes-title-size: .85rem;
+  --oes-copy-size: .79rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-height: 0;
+  padding: 9px 3px;
+  text-align: start;
+}
+.onde-empty-state--inline .oes-copy { flex: 1 1 120px; justify-items: start; max-width: 100%; }
+.onde-empty-state--inline .oes-title { color: var(--muted-foreground); letter-spacing: 0; }
+.onde-empty-state--inline .oes-actions { justify-content: flex-start; margin: 0; }
+.onde-empty-state--inline .oes-action { min-height: 30px; padding: 4px 9px; }
+@media (prefers-reduced-motion: reduce) {
+  .onde-empty-state .oes-action { transition: none; }
+}

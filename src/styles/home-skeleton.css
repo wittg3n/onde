@@ -1,0 +1,97 @@
+/* Onde Home — same card/row/hero geometry as loaded content. Theme tokens only. */
+.home-sections {
+  --home-skeleton-base: color-mix(in srgb, var(--foreground) 7%, var(--background));
+  --home-skeleton-shine: color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+.dark .home-sections {
+  --home-skeleton-base: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  --home-skeleton-shine: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.home-sections .home-skeleton {
+  pointer-events: none;
+  user-select: none;
+  min-width: 0;
+}
+.home-sections .home-skeleton .home-skeleton-block {
+  display: block;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--home-skeleton-base);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+/* Featured: inherit the actual carousel's height, inset and breakpoints.
+   Mix against its own surface so the skeleton stays visible in dark mode. */
+.home-sections .home-featured-skeleton {
+  --home-skeleton-base: color-mix(in srgb, var(--foreground) 7%, var(--muted));
+}
+.dark .home-sections .home-featured-skeleton {
+  --home-skeleton-base: color-mix(in srgb, var(--foreground) 9%, var(--muted));
+}
+.home-sections .home-featured-skeleton .featured-copy { gap: 5px; }
+.home-featured-skeleton .home-featured-eyebrow { width: min(110px, 85%); height: 10px; margin-block: 3px; }
+.home-featured-skeleton .home-featured-title { width: min(88%, 480px); height: clamp(24px, 3.15vw, 35px); margin-block: 3px; }
+.home-featured-description { display: grid; gap: 7px; width: min(100%, 48ch); padding-block: 3px; }
+.home-featured-description > span { width: 94%; height: 10px; }
+.home-featured-description > span + span { width: 68%; }
+.home-featured-skeleton .home-featured-creator { width: min(40%, 125px); height: 9px; margin-block: 3px; }
+.home-sections .home-featured-skeleton .home-featured-button { width: min(132px, 100%); height: 30px; border-radius: 999px; margin-top: 3px; }
+.home-sections .home-featured-skeleton .home-featured-cover-frame { justify-self: end; box-shadow: none; backdrop-filter: none; }
+.home-sections .home-featured-skeleton .featured-cover.home-skeleton-block { border-radius: 9px; }
+.home-featured-pagination { display: flex; align-items: center; gap: 10px; padding-inline: 5px; }
+.home-sections .home-featured-skeleton .home-featured-pagination > span { width: 6px; height: 6px; border-radius: 99px; }
+.home-sections .home-featured-skeleton .home-featured-pagination > span:first-child { width: 36px; }
+@container (max-width: 460px) {
+  .home-featured-skeleton .home-featured-description > span + span { display: none; }
+  .home-featured-skeleton .home-featured-title { height: 20px; }
+  .home-sections .home-featured-skeleton .home-featured-button { height: 26px; }
+}
+/* Shelf: use the same grid, width variables, card shell and inset as DirectoryShows. */
+.home-sections .home-skeleton-shelf { overflow: hidden; }
+.home-sections .home-skeleton-shelf .onde-podcast-artwork.home-skeleton-block { border-radius: calc(var(--podcast-card-radius) - 6px); }
+.home-sections .home-skeleton-shelf .home-skeleton-card { overflow: hidden; }
+.home-skeleton-card-title { display: grid; grid-template-rows: repeat(2, 1.5em); align-items: center; min-width: 0; }
+.home-skeleton-card-title > span { width: 88%; height: .76em; }
+.home-skeleton-card-title > span + span { width: 60%; }
+.home-skeleton-card:nth-child(3n + 2) .home-skeleton-card-title > span + span { width: 45%; }
+.home-skeleton-card:nth-child(3n) .home-skeleton-card-title > span + span { width: 73%; }
+.home-skeleton-card-meta { display: grid; grid-template-columns: minmax(0, 1fr) var(--podcast-action-size); gap: 6px; align-items: center; }
+.home-skeleton-card-meta > span { width: 78%; height: .63em; }
+.home-sections .home-skeleton-shelf .home-skeleton-subscribe {
+  position: absolute;
+  inset: auto var(--podcast-card-inset) var(--podcast-card-inset) auto;
+  width: var(--podcast-action-size);
+  height: var(--podcast-action-size);
+  border-radius: 50%;
+}
+/* New episodes: same four-column row, artwork and action footprints. */
+/* Resume: use the existing responsive resume grid, controls and artwork. */
+.home-sections .home-skeleton-continue .onde-resume-action { cursor: default; }
+.home-sections .home-skeleton-continue .onde-resume-art.home-skeleton-block { border-radius: 10px; }
+.home-skeleton-resume-title { display: grid; gap: 5px; }
+.home-skeleton-resume-title > span { height: .77em; width: 86%; }
+.home-skeleton-resume-title > span + span { width: 61%; }
+.home-skeleton-continue .home-skeleton-resume-show { height: .65em; width: 50%; margin-block: 3px; }
+.home-sections .home-skeleton-continue .home-skeleton-resume-progress { width: 100%; height: 4px; border-radius: 99px; }
+.home-skeleton-continue .onde-resume-meta > span { width: 36%; height: .57em; }
+.home-skeleton-continue .onde-resume-meta > span + span { width: 15%; }
+.home-sections .home-skeleton-continue .home-skeleton-resume-control { width: 100%; aspect-ratio: 1; border-radius: 50%; }
+/* Transform-only shimmer: no React updates or animating layout properties. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-sections .home-skeleton .home-skeleton-block::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 10%, var(--home-skeleton-shine) 50%, transparent 90%);
+    transform: translateX(-105%);
+    animation: onde-home-shimmer 2.2s ease-in-out infinite;
+    animation-delay: 160ms;
+    pointer-events: none;
+  }
+  .home-skeleton :is(li, article):nth-child(even) .home-skeleton-block::after { animation-delay: 250ms; }
+}
+@keyframes onde-home-shimmer {
+  0%, 12% { transform: translateX(-105%); }
+  74%, 100% { transform: translateX(105%); }
+}

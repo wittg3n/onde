@@ -1,0 +1,57 @@
+/* Search: a quiet content-first view, using existing Onde cards and episode rows. */
+.onde-search-results {
+  container: onde-podcast / inline-size;
+  min-width: 0;
+  padding: 2px 0 16px;
+  --pd-surface: color-mix(in srgb, var(--card) 70%, var(--background));
+  --pd-border: color-mix(in srgb, var(--border) 68%, transparent);
+  --srch-border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --srch-hover: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  line-height: 1.5;
+}
+.srch-header { display: grid; gap: 4px; min-width: 0; margin-bottom: clamp(14px, 2.4cqi, 25px); }
+.onde-search-results .srch-header h1 { line-height: 1.4; letter-spacing: -.045em; }
+.srch-header p { color: var(--muted-foreground); font-size: .88rem; line-height: 1.55; overflow-wrap: anywhere; }
+.srch-header bdi { color: var(--foreground); font-weight: 600; }
+.srch-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--srch-border); margin-bottom: clamp(16px, 2.3cqi, 24px); }
+.srch-modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); gap: 3px; padding: 3px; min-width: 0; background: var(--muted); border-radius: 11px; }
+.srch-modes button { display: grid; place-items: center; min-width: 0; padding: 6px clamp(10px, 1.4cqi, 16px); min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); font: 600 .85rem/1.5 var(--interface-font); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+.srch-modes button:hover { color: var(--foreground); background: var(--srch-hover); }
+.srch-modes button[aria-pressed="true"] { background: var(--background); color: var(--accent-text); box-shadow: 0 1px 5px color-mix(in srgb, var(--shell-shadow) 8%, transparent); }
+.srch-scope { font-size: .77rem; color: var(--muted-foreground); text-align: right; }
+.srch-results { display: grid; gap: clamp(20px, 3cqi, 32px); min-width: 0; }
+.srch-section { min-width: 0; }
+.content .srch-results > section + section { margin-top: 0; }
+.onde-search-results .srch-results > .show-shelf { --show-width: clamp(132px, 17cqi, 184px); --show-gap: clamp(10px, 1.2cqi, 18px); }
+.onde-search-results .show-shelf .section-heading h2 { font-size: 1.14rem; line-height: 1.5; letter-spacing: -.02em; }
+.onde-search-results .show-shelf h2 .srch-count { margin-inline-start: 7px; font-weight: 400; }
+.onde-search-results .show-shelf .shelf-actions .srch-text-action { background: transparent; }
+.onde-search-results .show-shelf .shelf-actions .srch-text-action:hover { background: var(--surface-hover); }
+.srch-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.srch-section-heading > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.onde-search-results .srch-section-heading h2 { font-size: 1.14rem; font-weight: 700; line-height: 1.5; letter-spacing: -.02em; }
+.srch-count { color: var(--muted-foreground); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.srch-text-action { display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 32px; border-radius: 8px; padding: 4px 8px; background: transparent; color: var(--foreground); font: 600 .82rem/1.5 var(--interface-font); text-decoration: none; }
+.srch-text-action:hover:not(:disabled) { background: var(--surface-hover); }
+.srch-text-action svg { width: 14px; height: 14px; }
+.srch-muted, .srch-source-note { color: var(--muted-foreground); font-size: .8rem; line-height: 1.55; }
+.srch-source-note { margin: -4px 0 10px; }
+.srch-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; padding: 9px 10px; border: 1px solid var(--srch-border); background: var(--pd-surface); border-radius: 10px; color: var(--muted-foreground); font-size: .82rem; }
+.srch-notice p { min-width: 0; overflow-wrap: anywhere; }
+.srch-notice button { color: var(--foreground); }
+/* Reuse the actual podcast grid and archive row visuals; no global overrides. */
+.onde-search-results :not(.shelf-scroll) > .directory-shows.onde-podcast-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
+.onde-search-results :is(button, a):focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: 2px; }
+@container onde-podcast (max-width: 510px) {
+  .srch-toolbar { align-items: stretch; flex-direction: column; gap: 6px; }
+  .srch-modes { grid-auto-columns: minmax(0, 1fr); }
+  .srch-modes button { padding-inline: 5px; }
+  .srch-scope { text-align: left; }
+}
+@container onde-podcast (max-width: 270px) {
+  .srch-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .srch-modes button { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .srch-modes button { transition: none; }
+}

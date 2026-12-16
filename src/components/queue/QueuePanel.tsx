@@ -1,41 +1,38 @@
-import { DropdownMenu, Dialog } from "radix-ui";
-import { Menu, Play, Pause, ArrowUp, ArrowDown, ListStart, Trash2, PanelRightClose } from "lucide-react";
-import { podcastTitle } from "../../lib/episode-media";
-import { TrackArtwork } from "../podcast/CatalogMedia";
-import { durationOf, usePlayer } from "../../stores/player";
-import { Button, MenuItem } from "../ui/primitives";
+import { ErrorState } from "../ui/ErrorState";
+import { EmptyState } from "../ui/EmptyState";
+import { Dialog } from "radix-ui";
+import { Headphones, ListMusic, PanelRightClose } from "lucide-react";
+import { EpisodeRow, EpisodeRowsSkeleton } from "../podcast/EpisodeRow";
+import { durationOf, restoreListening, usePlayer } from "../../stores/player";
+import { Button } from "../ui/primitives";
 import { PlaybackTimeline } from "../player/PlaybackTimeline";
 
 function QueueBody({ close, compact }: { close: () => void; compact: boolean }) {
-  const { current, tracks, playing, durations, queue, progress, seek, toggle, play, move, remove } = usePlayer();
+  const { current, tracks, durations, queue, autoQueue, queueLoading, queueError, refreshQueue, progress, seek, ready, collectionError } = usePlayer();
   const episode = current ? tracks[current] : null;
   return <>
     <header className="queue-heading">{compact ? <Dialog.Title>Queue</Dialog.Title> : <h2>Queue</h2>}
       <Button size="compact" aria-label="Close queue" title="Close queue" onClick={close}><PanelRightClose /></Button></header>
+    {!ready ? (collectionError ? <ErrorState variant="compact" title="Couldn’t restore playback" error={collectionError} retry={() => void restoreListening()} /> : <>
+      <h3 className="queue-label">Now playing</h3><EpisodeRowsSkeleton variant="compact" count={1} />
+      <h3 className="queue-label">Up next</h3><EpisodeRowsSkeleton variant="compact" count={3} />
+    </>) : <>
     <h3 className="queue-label">Now playing</h3>
-    {episode ? <><button className="now-row" aria-label={playing ? "Pause current episode" : "Resume current episode"} onClick={toggle}>
-      <span className="episode-art"><TrackArtwork track={episode} />
-        <span className="cover-play">{playing ? <Pause /> : <Play />}</span>
-      </span>
-      <span className="row-info"><strong>{episode.title}</strong><span className="caption">{podcastTitle(episode)}</span></span>
-    </button>
+    {episode ? <><ul className="er-list"><EpisodeRow track={episode} variant="compact" nowPlaying onOpenDetails={compact ? close : undefined} /></ul>
     <PlaybackTimeline elapsed={progress[episode.id] ?? 0} duration={durationOf(episode, durations)} seek={seek} label="Now playing position" /></> :
-      <p className="empty">No episode selected.</p>}
-    <hr /><h3 className="queue-label">Up next</h3>
-    <ol className="queue-list">{queue.map((id, index) => {
+      <EmptyState variant="inline" icon={<Headphones />} title="Nothing playing" />}
+    <hr /><h3 className="queue-label">Up next {queue.length > 0 && <span className="caption">· {queue.length}</span>}</h3>
+    <ol className="er-list">{queue.map((id, index) => {
       const item = tracks[id];
-      return <li key={id}><button className="queue-select" onClick={() => play(id)} aria-label={"Play " + item.title} title={item.title}>
-        <TrackArtwork track={item} /><span className="row-info"><strong>{item.title}</strong>
-          <span className="caption">{podcastTitle(item)}</span></span></button>
-        <DropdownMenu.Root><DropdownMenu.Trigger asChild><Button size="compact" aria-label={"Options for " + item.title}><Menu /></Button></DropdownMenu.Trigger>
-          <DropdownMenu.Portal><DropdownMenu.Content className="popover" align="end" sideOffset={4}>
-            <MenuItem onSelect={() => play(id)}><Play />Play now</MenuItem>
-            <MenuItem disabled={!index} onSelect={() => move(id, -index)}><ListStart />Play next</MenuItem>
-            <MenuItem disabled={!index} onSelect={() => move(id, -1)}><ArrowUp />Move up</MenuItem>
-            <MenuItem disabled={index === queue.length - 1} onSelect={() => move(id, 1)}><ArrowDown />Move down</MenuItem>
-            <MenuItem onSelect={() => remove(id)}><Trash2 />Remove from queue</MenuItem>
-          </DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root></li>;
-    })}</ol>{!queue.length && <p className="caption empty">Your queue is empty.</p>}
+      return item ? <EpisodeRow key={id} track={item} variant="compact" onOpenDetails={compact ? close : undefined} queuePosition={{ index, count: queue.length, automatic: autoQueue.includes(id) }} /> : null;
+    })}</ol>
+    {queueLoading && (queue.length ? <p className="caption empty" role="status">Loading upcoming episodes…</p> : <EpisodeRowsSkeleton variant="compact" count={3} />)}
+    {queueError && <ErrorState variant="compact" title="Couldn’t load upcoming episodes" error={queueError} severity={queue.length > 0 ? "warning" : "error"} retry={refreshQueue} busy={queueLoading} />}
+    {!queue.length && !queueLoading && !queueError && <EmptyState variant="compact" icon={<ListMusic />}
+      title={episode ? "You’re at the end of the queue" : "Your queue is empty"}
+      description={episode ? "Add another episode to keep listening." : "Play an episode or add one to the queue to get started."}
+      actions={episode ? [] : [{ label: "Discover podcasts", to: "/discover", onClick: compact ? close : undefined }]} />}
+    </>}
   </>;
 }
 

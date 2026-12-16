@@ -1,0 +1,71 @@
+/* Onde History — scoped to this route; no changes to shared card/player styles. */
+.onde-history {
+  --history-surface: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  --history-border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --history-hover: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  container: onde-history / inline-size;
+  min-width: 0;
+  padding: 2px 0 16px;
+  line-height: 1.5;
+}
+.history-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(18px, 3vw, 30px);
+}
+.history-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: .73rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  line-height: 1.5;
+}
+.history-eyebrow svg { width: 14px; height: 14px; }
+.onde-history .history-header h1 { margin: 4px 0; line-height: 1.4; letter-spacing: -.045em; }
+.history-header p { color: var(--muted-foreground); font-size: .87rem; line-height: 1.5; }
+.history-total {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: .8rem;
+  padding: 5px 11px;
+  border: 1px solid var(--history-border);
+  border-radius: 999px;
+  background: var(--history-surface);
+  white-space: nowrap;
+}
+.history-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.history-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--history-border); border-radius: 13px; background: var(--history-surface); }
+.history-filters button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; padding: 7px 10px; min-height: 34px; border: 0; border-radius: 9px; color: var(--muted-foreground); font-weight: 550; font-size: .8rem; line-height: 1.5; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+.history-filters button:hover { color: var(--foreground); background: var(--history-hover); }
+.history-filters button[aria-pressed="true"] { background: var(--nav-active-background); color: var(--accent-text); }
+.history-filters button span { font-size: .72rem; font-variant-numeric: tabular-nums; opacity: .8; }
+.history-search { display: flex; align-items: center; gap: 8px; width: min(100%, 260px); min-height: 42px; padding: 0 11px; border: 1px solid var(--history-border); border-radius: 12px; background: var(--nav-background); color: var(--muted-foreground); }
+.history-search > svg { width: 17px; height: 17px; }
+.history-search:focus-within { outline: 1px solid color-mix(in srgb, var(--muted-foreground) 50%, transparent); outline-offset: 0; }
+.history-search input { min-width: 0; width: 100%; padding: 8px 0; border: 0; background: transparent; color: var(--foreground); font-size: .83rem; line-height: 1.5; outline: none; }
+.history-search input::placeholder { color: var(--muted-foreground); }
+.history-search input::-webkit-search-cancel-button { display: none; }
+.history-search button { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; }
+.history-search button:hover { background: var(--surface-hover); }
+.history-search button svg { width: 14px; height: 14px; }
+.history-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.onde-history .history-list-heading h2 { font-size: 1.08rem; line-height: 1.5; font-weight: 650; letter-spacing: -.02em; }
+.history-list-heading > span { color: var(--muted-foreground); font-size: .78rem; }
+.onde-history :is(button, a):focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
+@container onde-history (max-width: 560px) {
+  .history-search { width: 100%; }
+}
+@container onde-history (max-width: 300px) {
+  .history-header { align-items: flex-start; flex-direction: column; }
+  .history-filters { width: 100%; }
+  .history-filters button { flex: 1 1 auto; padding: 6px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onde-history *, .onde-history *::before, .onde-history *::after { transition: none; animation: none; }
+}

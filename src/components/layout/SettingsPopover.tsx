@@ -1,6 +1,6 @@
-import { Check, Clock, Monitor, Moon, Settings, Sun } from "lucide-react";
-import { Link } from "react-router";
+import { Check, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { AnimatedPopover, AnimatedPopoverItem } from "../ui/AnimatedPopover";
+import { ErrorState } from "../ui/ErrorState";
 import { useTheme } from "../../providers/theme";
 
 const themes = [
@@ -29,13 +29,13 @@ export function SettingsPopover({ open, onOpenChange }: Props) {
         </button>
       }
     >
-      <SettingsContent close={() => onOpenChange(false)} />
+      <SettingsContent />
     </AnimatedPopover>
   );
 }
 
-function SettingsContent({ close }: { close: () => void }) {
-  const { theme, select } = useTheme();
+function SettingsContent() {
+  const { theme, select, saveFailed, retrySave } = useTheme();
   return (
     <>
       <div className="header-popover-heading">
@@ -67,11 +67,15 @@ function SettingsContent({ close }: { close: () => void }) {
             ))}
           </fieldset>
         </AnimatedPopoverItem>
-        <AnimatedPopoverItem index={1} className="settings-section">
-          <Link className="settings-history-link" to="/history" onClick={close}>
-            <Clock aria-hidden="true" /> Listening history
-          </Link>
-        </AnimatedPopoverItem>
+        {saveFailed && (
+          <ErrorState
+            variant="compact"
+            severity="warning"
+            title="Appearance couldn’t be saved"
+            description="Your selected theme is active for this session. Try saving it again."
+            retry={retrySave}
+          />
+        )}
       </div>
     </>
   );

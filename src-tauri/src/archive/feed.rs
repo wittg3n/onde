@@ -19,7 +19,8 @@ const MAX_BYTES: usize = 64 * 1024 * 1024;
 const XML: XmlVersion = XmlVersion::Implicit1_0;
 
 #[derive(Default)]
-pub(super) struct Document {
+pub(crate) struct Document {
+    pub language: Option<String>,
     pub episodes: Vec<EpisodeInput>,
     pub artwork: Option<String>,
     pub links: Vec<String>,
@@ -58,7 +59,7 @@ pub(super) fn fetch(client: &reqwest::Client, url: &str) -> Result<Document, Str
         tokio::time::timeout(Duration::from_secs(60), download(client, url)).await
     })
     .map_err(|_| UNAVAILABLE)??;
-    parse(&base, &bytes)
+    parse(&base, &bytes).inspect_err(|_| crate::diagnostics::record("publisher feed parse failed"))
 }
 
 fn attr(tag: &BytesStart<'_>, name: &str) -> Option<String> {
@@ -124,6 +125,7 @@ pub(super) fn parse(base: &Url, bytes: &[u8]) -> Result<Document, String> {
                 if (parent == Some("rss") && name == "channel") || (depth == 1 && name == "feed") {
                     seen_feed = true;
                     feed_depth = Some(depth);
+                    out.language = attr(&tag, "xml:lang");
                 } else if feed_depth == Some(depth - 1) && matches!(name.as_str(), "item" | "entry")
                 {
                     entry = Some((depth, EpisodeInput::default()));
@@ -242,6 +244,8 @@ pub(super) fn parse(base: &Url, bytes: &[u8]) -> Result<Document, String> {
                             out.episodes.push(ep);
                         }
                     }
+                } else if feed_depth == Some(depth - 1) && frame.name == "language" && !value.is_empty() {
+                    out.language = Some(clip(value, 128).into());
                 } else if out.artwork.is_none()
                     && (matches!(frame.name.as_str(), "icon" | "logo")
                         && feed_depth == Some(depth - 1)
@@ -260,5 +264,16 @@ pub(super) fn parse(base: &Url, bytes: &[u8]) -> Result<Document, String> {
             Event::Eof => return Err(INVALID.into()),
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod language_tests {
+    use super::*;
+    #[test]
+    fn reads_only_feed_language() {
+        let base = Url::parse("https://example.org/feed").unwrap();
+        let xml = br#"<rss><channel><language>en-US</language><item><title>A</title><language>fr</language><guid>1</guid></item></channel></rss>"#;
+        assert_eq!(parse(&base, xml).unwrap().language.as_deref(), Some("en-US"));
     }
 }

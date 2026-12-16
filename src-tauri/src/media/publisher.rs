@@ -11,6 +11,8 @@ struct PublicDns;
 
 fn checked_addresses(addrs: Vec<SocketAddr>) -> io::Result<dns::Addrs> {
     if addrs.is_empty() || addrs.iter().any(|a| !public_ip(a.ip())) {
+        crate::diagnostics::record("publisher DNS rejected non-public or empty addresses");
+        eprintln!("[onde-media] DNS rejected: empty or non-public address (count={})", addrs.len());
         return Err(io::Error::other("Publisher address is unavailable"));
     }
     Ok(Box::new(addrs.into_iter()))
@@ -44,9 +46,18 @@ pub(crate) async fn fetch(
     head: bool,
     range: Option<&str>,
 ) -> Result<Response> {
-    let mut url = Url::parse(source).map_err(|_| StatusCode::BAD_GATEWAY)?;
-    for _ in 0..=8 {
-        let safe = canonical_url(url.as_str()).map_err(|_| StatusCode::BAD_GATEWAY)?;
+    let mut url = Url::parse(source).map_err(|_| {
+        crate::diagnostics::record("publisher URL invalid");
+        eprintln!("[onde-media] invalid publisher URL");
+        StatusCode::BAD_GATEWAY
+    })?;
+    for hop in 0..=8 {
+        let host = url.host_str().unwrap_or("unknown").to_owned();
+        let safe = canonical_url(url.as_str()).map_err(|_| {
+            crate::diagnostics::record("publisher destination rejected by URL safety policy");
+            eprintln!("[onde-media] unsafe publisher URL: host={host}, hop={hop}");
+            StatusCode::BAD_GATEWAY
+        })?;
         let mut request = client
             .request(if head { Method::HEAD } else { Method::GET }, safe)
             .header(header::ACCEPT_ENCODING, "identity");
@@ -55,18 +66,34 @@ pub(crate) async fn fetch(
         }
         let response = tokio::time::timeout(Duration::from_secs(20), request.send())
             .await
-            .map_err(|_| StatusCode::GATEWAY_TIMEOUT)?
-            .map_err(|_| StatusCode::BAD_GATEWAY)?;
+            .map_err(|_| {
+                crate::diagnostics::record("publisher request timed out");
+                eprintln!("[onde-media] publisher request timed out: host={host}, hop={hop}");
+                StatusCode::GATEWAY_TIMEOUT
+            })?
+            .map_err(|error| {
+                crate::diagnostics::record(&format!("publisher transport failure connect={} timeout={}", error.is_connect(), error.is_timeout()));
+                eprintln!("[onde-media] publisher request failed: host={host}, hop={hop}, connect={}, timeout={}, request={}, body={}", error.is_connect(), error.is_timeout(), error.is_request(), error.is_body());
+                StatusCode::BAD_GATEWAY
+            })?;
         if !matches!(response.status().as_u16(), 301 | 302 | 303 | 307 | 308) {
+            crate::diagnostics::record(&format!("publisher HTTP {}", response.status().as_u16()));
             return Ok(response);
         }
         let next = response
             .headers()
             .get(header::LOCATION)
             .and_then(|v| v.to_str().ok())
-            .ok_or(StatusCode::BAD_GATEWAY)?;
-        url = url.join(next).map_err(|_| StatusCode::BAD_GATEWAY)?;
+            .ok_or_else(|| {
+                eprintln!("[onde-media] missing/invalid redirect Location: host={host}, hop={hop}");
+                StatusCode::BAD_GATEWAY
+            })?;
+        url = url.join(next).map_err(|_| {
+            eprintln!("[onde-media] invalid redirect URL: host={host}, hop={hop}");
+            StatusCode::BAD_GATEWAY
+        })?;
     }
+    eprintln!("[onde-media] publisher redirect limit exceeded");
     Err(StatusCode::BAD_GATEWAY)
 }
 

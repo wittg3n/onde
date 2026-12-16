@@ -85,8 +85,8 @@ fn windows_webview_catalog_art_and_playback() {
     );
 }
 
-const COVER: &[u8] = include_bytes!("../../../src/assets/artwork/birdnote.webp");
-const EPISODE_COVER: &[u8] = include_bytes!("../../../src/assets/artwork/atlas-obscura.webp");
+const COVER: &[u8] = include_bytes!("test-show.webp");
+const EPISODE_COVER: &[u8] = include_bytes!("test-episode.webp");
 
 fn wav() -> Vec<u8> {
     let samples = 8_000_u32 * 24;

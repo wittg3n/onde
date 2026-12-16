@@ -3,7 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Header } from "./Header";
 
-export function TitleBar() {
+export function TitleBar({ onFailure }: { onFailure?: (label: string) => void }) {
   const native = isTauri();
   const [maximized, setMaximized] = useState(false);
 
@@ -12,8 +12,10 @@ export function TitleBar() {
     const appWindow = getCurrentWindow();
     let active = true;
     const syncMaximized = async () => {
-      const current = await appWindow.isMaximized();
-      if (active) setMaximized(current);
+      try {
+        const current = await appWindow.isMaximized();
+        if (active) setMaximized(current);
+      } catch { /* A background resize query should not interrupt the user. */ }
     };
     window.addEventListener("resize", syncMaximized);
     void syncMaximized();
@@ -45,7 +47,7 @@ export function TitleBar() {
     const action = event.detail === 2
       ? appWindow.toggleMaximize()
       : appWindow.startDragging();
-    void action.catch(console.error);
+    void action.catch(() => { if (event.detail === 2) onFailure?.("resize"); });
   }
 
   const controls = [
@@ -94,7 +96,7 @@ export function TitleBar() {
             aria-label={label}
             title={label}
             disabled={!native}
-            onClick={action}
+            onClick={() => { void action().catch(() => onFailure?.(label)); }}
           >
             <svg
               viewBox="0 0 12 12"

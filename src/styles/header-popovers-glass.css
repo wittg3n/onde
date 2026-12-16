@@ -1,0 +1,32 @@
+/* Onde — glass surfaces for the Settings and Notifications popovers.
+   Load after header-popovers.css and player-glass.css. */
+:root {
+  --header-glass-opacity: var(--player-glass-opacity, 78%);
+  --header-glass-blur: var(--player-glass-blur, 24px);
+  --header-glass-highlight: var(--player-glass-highlight, 65%);
+  --header-glass-shadow: var(--player-glass-shadow, 12%);
+}
+.dark {
+  --header-glass-opacity: var(--player-glass-opacity, 68%);
+  --header-glass-highlight: var(--player-glass-highlight, 12%);
+  --header-glass-shadow: var(--player-glass-shadow, 38%);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.notifications-popover, .settings-popover) .animated-popover-surface {
+    background:
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--foreground) 5%, transparent),
+        transparent 72%
+      ),
+      color-mix(in srgb, var(--player) var(--header-glass-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--header-glass-blur)) saturate(145%);
+    backdrop-filter: blur(var(--header-glass-blur)) saturate(145%);
+    border-color: color-mix(in srgb, var(--foreground) 15%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--brand-ivory) var(--header-glass-highlight), transparent),
+      0 8px 28px color-mix(in srgb, var(--shell-shadow) var(--header-glass-shadow), transparent);
+  }
+}
+/* Without backdrop-filter, the original opaque popover styles remain. */

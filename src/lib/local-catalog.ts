@@ -32,11 +32,11 @@ interface CatalogCommands {
   get_local_episode: LocalEpisode | null;
 }
 
-export function useLocalCatalog<C extends keyof CatalogCommands>(command: C, value: string) {
+export function useLocalCatalog<C extends keyof CatalogCommands>(command: C, value: string, enabled = true) {
   return useQuery({
     queryKey: ["local-catalog", command, value],
     queryFn: () => invoke<CatalogCommands[C]>(command, command === "search_local_catalog" ? { query: value } : { id: value }),
-    enabled: isTauri(),
+    enabled: isTauri() && enabled,
     networkMode: "always",
     retry: false,
   });

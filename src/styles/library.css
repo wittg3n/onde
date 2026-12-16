@@ -1,0 +1,82 @@
+/* Library uses the existing podcast tiles; only collection layout is scoped here. */
+.onde-library {
+  --library-surface: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  --library-border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --library-hover: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  container: onde-library / inline-size;
+  min-width: 0;
+  padding: 2px 0 16px;
+  line-height: 1.5;
+}
+.library-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: clamp(16px, 2.4vw, 28px); }
+.library-heading-copy { min-width: 0; }
+.onde-library .library-header h1 { line-height: 1.4; letter-spacing: -.045em; }
+.library-header p { color: var(--muted-foreground); margin-top: 3px; font-size: .87rem; line-height: 1.5; }
+.library-history { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 36px; padding: 6px 10px; border: 1px solid var(--library-border); border-radius: 9px; color: var(--foreground); font-size: .82rem; font-weight: 550; text-decoration: none; }
+.library-history:hover { background: var(--library-hover); }
+.library-history svg { width: 15px; height: 15px; }
+.library-history svg:last-child { color: var(--muted-foreground); width: 12px; }
+.library-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--library-border); margin-bottom: 19px; }
+.library-views { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--muted); min-width: 0; }
+.library-views button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; min-height: 34px; min-width: 0; border-radius: 8px; color: var(--muted-foreground); font-size: .84rem; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.library-views button:hover { color: var(--foreground); background: var(--library-hover); }
+.library-views button[aria-pressed="true"] { background: var(--background); color: var(--foreground); box-shadow: 0 1px 5px color-mix(in srgb, var(--shell-shadow) 8%, transparent); }
+.library-views button[aria-pressed="true"] > svg { color: var(--accent-text); }
+.library-views button > svg { width: 16px; height: 16px; flex: none; }
+.library-view-count { color: var(--muted-foreground); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.library-tools { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; }
+.library-search { display: flex; align-items: center; gap: 8px; min-width: 0; width: clamp(144px, 19vw, 260px); min-height: 40px; padding: 0 10px; border: 1px solid var(--library-border); border-radius: 10px; background: var(--nav-background); color: var(--muted-foreground); }
+.library-search > svg { width: 16px; height: 16px; flex: none; }
+.library-search:focus-within { outline: 1px solid color-mix(in srgb, var(--muted-foreground) 50%, transparent); outline-offset: 0; }
+.library-search input { width: 100%; min-width: 0; background: transparent; padding: 8px 0; border: 0; outline: none; color: var(--foreground); font: inherit; font-size: .83rem; line-height: 1.5; }
+.library-search input::placeholder { color: var(--muted-foreground); }
+.library-search input::-webkit-search-cancel-button { display: none; }
+.library-search button { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.library-search button:hover { background: var(--surface-hover); }
+.library-search button svg { width: 14px; height: 14px; }
+.library-sort { display: flex; align-items: center; gap: 7px; flex: none; min-height: 40px; border: 1px solid var(--library-border); border-radius: 10px; padding: 6px 10px; color: var(--foreground); font: 550 .82rem/1.5 var(--interface-font); background: var(--library-surface); }
+.library-sort:hover, .library-sort[data-state="open"] { background: var(--surface-hover); }
+.library-sort svg { width: 15px; height: 15px; color: var(--muted-foreground); flex: none; }
+.library-sort-chevron { transition: transform 160ms ease; }
+.library-sort[data-state="open"] .library-sort-chevron { transform: rotate(180deg); }
+/* Portalled menu: reuse the same glass tokens as the header and Player. */
+.library-sort-menu { z-index: 50; min-width: min(max(176px, var(--radix-dropdown-menu-trigger-width, 0px)), var(--radix-dropdown-menu-content-available-width, 100vw), calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 5px; border: 1px solid var(--border); border-radius: 12px; color: var(--foreground); background: var(--popover); box-shadow: 0 12px 30px color-mix(in srgb, var(--shell-shadow) var(--player-glass-shadow, 18%), transparent); font: .84rem/1.5 var(--interface-font); }
+@supports (backdrop-filter: blur(1px)) {
+  .library-sort-menu { background: color-mix(in srgb, var(--popover) var(--player-glass-opacity, 78%), transparent); backdrop-filter: blur(var(--player-glass-blur, 24px)) saturate(145%); }
+}
+.library-sort-label { padding: 6px 8px 3px; color: var(--muted-foreground); font-size: .75rem; }
+.library-sort-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; padding: 7px 8px; border-radius: 7px; outline: none; cursor: pointer; }
+.library-sort-item[data-highlighted] { background: var(--surface-hover); }
+.library-sort-item[data-state="checked"] { color: var(--accent-text); font-weight: 600; }
+.library-sort-item svg { width: 15px; height: 15px; }
+.library-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.onde-library .library-results-heading h2 { font-size: 1.08rem; line-height: 1.5; letter-spacing: -.02em; }
+.library-results-heading > span { color: var(--muted-foreground); font-size: .78rem; text-align: right; }
+.library-data-note { margin: 0 0 12px; font-size: .83rem; color: var(--muted-foreground); }
+/* Keep the actual shared card geometry and interactions untouched. Limit only the grid's column sizing. */
+.onde-library .directory-shows.onde-podcast-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
+.onde-library :is(button, a):focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
+@container onde-library (max-width: 690px) {
+  .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .library-views { justify-self: start; }
+  .library-tools { width: 100%; }
+  .library-search { flex: 1 1 0; width: auto; }
+}
+@container onde-library (max-width: 420px) {
+  .library-views { width: 100%; }
+  .library-views button { flex: 1 1 0; padding-inline: 5px; gap: 5px; }
+}
+@container onde-library (max-width: 300px) {
+  .library-header { align-items: flex-start; }
+  .library-header p { max-width: 24ch; }
+  .library-history { padding-inline: 7px; }
+  .library-history svg:last-child { display: none; }
+  .library-views button > svg { display: none; }
+  .library-tools { flex-wrap: wrap; }
+  .library-search { flex-basis: 100%; }
+  .library-sort { width: 100%; }
+  .library-sort span { flex: 1; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-sort-chevron { transition: none; }
+}

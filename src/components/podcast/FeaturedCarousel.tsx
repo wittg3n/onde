@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Headphones } from "lucide-react";
 import { Link } from "react-router";
+import { FeaturedCarouselSkeleton } from "./PodcastSkeletons";
 import type { ShowCardData } from "./DirectoryResults";
 import { Artwork } from "./CatalogMedia";
 import { cover, showById } from "../../mocks/catalog";
@@ -121,9 +122,7 @@ export function FeaturedCarousel({ shows, loading = false }: Props) {
     setActiveId(slides[(next + slides.length) % slides.length].localId);
   }
 
-  if (!active) return loading ? <div className="featured-carousel featured-loading" role="status" aria-label="Loading featured podcasts">
-    <div className="featured-skeleton-copy"><span /><span /><span /></div><div className="featured-skeleton-cover" />
-  </div> : null;
+  if (!active) return loading ? <FeaturedCarouselSkeleton /> : null;
 
   return (
     <section className="featured-carousel" aria-label="Featured podcasts" aria-roledescription="carousel"

@@ -5,7 +5,7 @@ use tauri::AppHandle;
 
 // RSS/PodcastIndex language tags, not a guess from the title or IP address.
 pub(crate) fn language_base(value: &str) -> Option<String> {
-    let normalized = value.trim().to_ascii_lowercase().replace('_', "-");
+    let normalized: String = value.trim().to_ascii_lowercase().replace('_', "-");
     let base = normalized.split('-').next()?;
     let base = match base {
         "eng" | "english" => "en",

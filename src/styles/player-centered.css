@@ -1,0 +1,78 @@
+/* Onde — symmetrical playback controls and overflow-aware text.
+   Higher specificity than desktop-layout's responsive grid rules.
+   No changes to the existing glass surface or player height. */
+.app-shell > .player {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.app-shell > .player .timeline {
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+}
+
+.app-shell > .player .transport-buttons {
+  justify-content: center;
+}
+
+.player .player-episode,
+.player .player-episode .row-info {
+  min-width: 0;
+}
+
+.player .player-episode .row-info {
+  overflow: hidden;
+}
+
+.player .player-episode :is(h2, p) {
+  min-width: 0;
+  max-width: 100%;
+  line-height: var(--text-leading-content, 1.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player .player-title-link {
+  display: block;
+  min-width: 0;
+}
+
+.player .player-marquee {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: inherit;
+  padding-block: 0.05em;
+  --player-marquee-shift: calc(-1 * var(--player-marquee-distance));
+}
+
+.player .player-marquee:dir(rtl) {
+  --player-marquee-shift: var(--player-marquee-distance);
+}
+
+.player .player-marquee-text {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player .player-marquee[data-scrolling="true"] .player-marquee-text {
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    animation: onde-player-marquee var(--player-marquee-duration) linear infinite;
+    will-change: transform;
+  }
+}
+
+/* Hold at each end, then return smoothly rather than snapping back. */
+@keyframes onde-player-marquee {
+  0%, 15%, 100% { transform: translate3d(0, 0, 0); }
+  50%, 65% { transform: translate3d(var(--player-marquee-shift), 0, 0); }
+}

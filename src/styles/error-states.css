@@ -1,0 +1,42 @@
+/* Onde error presentation: quiet surfaces, semantic accents, no brand-color flood. */
+:root { --error-surface: color-mix(in srgb, var(--foreground) 3%, var(--background)); --error-accent: color-mix(in srgb, var(--destructive) 75%, var(--foreground)); }
+.dark { --error-surface: color-mix(in srgb, var(--foreground) 5%, var(--background)); --error-accent: color-mix(in srgb, var(--destructive) 58%, var(--foreground)); }
+.onde-error { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; min-width: 0; margin-block: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--error-surface); color: var(--foreground); }
+.onde-error .oerr-icon { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; color: var(--error-accent); background: color-mix(in srgb, var(--destructive) 8%, transparent); }
+.onde-error[data-severity="warning"] .oerr-icon { color: var(--muted-foreground); background: var(--muted); }
+.onde-error .oerr-icon svg { width: 17px; height: 17px; }
+.onde-error .oerr-copy { flex: 1 1 160px; min-width: 0; }
+.onde-error .oerr-title { display: block; font-size: .94rem; font-weight: 650; line-height: 1.5; margin: 0; letter-spacing: normal; overflow-wrap: anywhere; }
+.onde-error .oerr-description { color: var(--muted-foreground); font-size: .83rem; line-height: 1.6; margin: 2px 0 0; overflow-wrap: anywhere; }
+.onde-error .oerr-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; align-self: center; min-width: 0; max-width: 100%; }
+.onde-error :is(.oerr-action, .oerr-dismiss) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 32px; padding: 5px 10px; color: var(--foreground); background: var(--muted); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: .82rem; font-weight: 600; line-height: 1.5; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.onde-error .oerr-dismiss { padding: 5px; width: 32px; background: transparent; border-color: transparent; }
+.onde-error :is(.oerr-action, .oerr-dismiss):hover:not(:disabled) { background: color-mix(in srgb, var(--foreground) 10%, var(--background)); }
+.onde-error :is(.oerr-action, .oerr-dismiss):focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: 2px; }
+.onde-error .oerr-action:disabled { opacity: .6; cursor: default; }
+.onde-error .oerr-actions svg { width: 14px; height: 14px; flex: none; }
+.onde-error--compact { padding: 9px; gap: 8px; }
+.onde-error--compact .oerr-copy { flex-basis: 110px; }
+.onde-error--compact .oerr-icon { flex-basis: 26px; width: 26px; height: 26px; border-radius: 8px; }
+.onde-error--compact .oerr-icon svg { width: 15px; height: 15px; }
+.onde-error--page { flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 12px; min-height: 180px; padding: clamp(16px, 4vw, 36px); margin-block: 16px; background: transparent; border: 0; }
+.onde-error--page .oerr-icon { width: 56px; height: 56px; flex: none; border-radius: 17px; }
+.onde-error--page .oerr-icon svg { width: 26px; height: 26px; }
+.onde-error--page .oerr-copy { flex: none; max-width: 440px; }
+.onde-error--page .oerr-title { font-size: 1.35rem; }
+.onde-error--page .oerr-actions { justify-content: center; }
+.onde-connection-status { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; margin-block: 4px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-size: .82rem; line-height: 1.5; }
+.onde-connection-status svg { flex: none; width: 16px; height: 16px; }
+.onde-connection-status strong { color: var(--foreground); }
+.player .player-error-copy { color: var(--error-accent); }
+.player .player-error-retry { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.player .player-error-retry svg { flex: none; width: 13px; height: 13px; }
+.player .player-error-retry span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .player-error-retry:focus-visible { outline: 1px solid var(--muted-foreground); outline-offset: 1px; }
+@keyframes onde-error-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .oerr-spin { animation: onde-error-spin 1s linear infinite; } }
+.er-row[data-playback-error="true"] .er-meta { color: var(--error-accent); }
+/* Explicit failed actions should remain visible even if a long list is scrolled. */
+.onde-error-notices { position: fixed; z-index: 36; inset-inline-end: 18px; bottom: calc(var(--layout-player-height) + 32px); display: grid; gap: 8px; width: min(390px, calc(100vw - 36px)); max-height: calc(100vh - var(--layout-player-height) - var(--layout-title-height) - 48px); overflow-y: auto; padding: 3px; pointer-events: none; }
+.onde-error-notices .onde-error { margin: 0; pointer-events: auto; background: var(--popover); box-shadow: 0 8px 26px color-mix(in srgb, var(--shell-shadow) 24%, transparent); }
+@supports (backdrop-filter: blur(1px)) { .onde-error-notices .onde-error { background: color-mix(in srgb, var(--popover) 90%, transparent); backdrop-filter: blur(var(--player-glass-blur, 24px)) saturate(145%); } }

@@ -999,3 +999,55 @@ test("Home shelves scroll at both sizes and connect subscriptions to the release
   await subscribed.getByRole("link", { name: "Find a podcast" }).waitFor();
   assert.deepEqual(errors, []);
 });
+
+test("Featured retries an expired English chart without losing saved shows", async (t) => {
+  for (const viewport of [compact, expanded]) {
+    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+    t.after(() => page.close());
+    page.setDefaultTimeout(8000);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.addInitScript(() => {
+      let reads = 0;
+      window.isTauri = true;
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main" } },
+        invoke: async (cmd) => {
+          switch (cmd) {
+            case "get_listening_state": return { subscriptions: [], activity: [] };
+            case "get_media_origin": return location.origin + "/art/";
+            case "get_home_english_chart": {
+              const stale = ++reads === 1;
+              return {
+                podcasts: [{ localId: stale ? "1" : "2", title: stale ? "Saved show" : "Updated show",
+                  creator: "Example", category: "Science", artworkId: null }],
+                warning: stale ? "Couldn't reach Charthaus." : null,
+              };
+            }
+            case "get_home_chart_episodes": return { episodes: [], excludedIds: [] };
+            case "get_regional_podcasts": return { country: "US", podcasts: [], warning: null };
+            case "get_local_podcast": return null;
+            case "get_release_notifications": return [];
+            case "plugin:window|is_maximized": return false;
+            default: return null;
+          }
+        },
+      };
+    });
+    await page.goto(origin + "/#/");
+    await page.getByRole("heading", { name: "Saved show" }).waitFor();
+    await page.getByText(/couldn't reach Charthaus.*last available/i).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (viewport === compact) {
+      await page.getByRole("button", { name: "Try again", exact: true }).press("Enter");
+    } else {
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("offline"));
+        window.dispatchEvent(new Event("online"));
+      });
+    }
+    await page.getByRole("heading", { name: "Updated show" }).waitFor();
+    assert.equal(await page.getByText(/couldn't refresh featured/i).count(), 0);
+    assert.deepEqual(errors, []);
+  }
+});
